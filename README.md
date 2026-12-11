@@ -1,106 +1,549 @@
-# Motoline — Showcase Release
+# Motoline
 
-A polished local 3D motorcycle racing showcase built with Babylon.js. It is designed for desktop Chrome/Edge/Firefox and includes touch inputs for phones. Supplied project assets are organized under `public/assets/library/`; confirm ownership or licensing before public commercial distribution.
+![CI](https://github.com/smri29/MotoLine/actions/workflows/ci.yml/badge.svg)
 
-## Start on Windows
+Motoline is a browser-based 3D motorcycle racing showcase built with Babylon.js and Vite. It is a single continuous mountain run with procedural vehicles, a curved alpine road, traffic, rivals, hazards, checkpoints, coins, combo scoring, earned Nitro, changing atmosphere, audio, garage previews, touch controls and gyro steering.
 
-1. Extract ZIP to `D:\Motoline` (keep the v0.2 project separately).
-2. Install **Node.js 20.19+** (or current LTS) if you do not have it.
-3. In File Explorer, enter that folder; click the address bar, type `cmd`, press Enter.
-4. Run:
+The project is designed as a polished local/static showcase. It is not currently an online multiplayer game and does not provide accounts, cloud saves, global leaderboards or server-authoritative race results.
 
-   ```bat
-   npm install
-   npm run dev
-   ```
+## Contents
 
-5. Open the **Local** address shown (normally `http://localhost:5173/`).
-6. Click **START THE RACE** and hold **W** to accelerate.
+- [Product status](#product-status)
+- [Quick start](#quick-start)
+- [Controls](#controls)
+- [Gameplay design](#gameplay-design)
+- [System architecture](#system-architecture)
+- [Race model and equations](#race-model-and-equations)
+- [Visual and audio design](#visual-and-audio-design)
+- [Project structure](#project-structure)
+- [Asset organization](#asset-organization)
+- [Build, verification and CI](#build-verification-and-ci)
+- [Vercel deployment](#vercel-deployment)
+- [Design decisions](#design-decisions)
+- [Troubleshooting](#troubleshooting)
+- [Production boundary and roadmap](#production-boundary-and-roadmap)
+- [Licensing](#licensing)
 
-You do **not** need Python or an external asset server. The initial npm installation requires internet. The included textures are local and work offline after dependency installation.
+## Product status
 
-### Controls
+| Area | Current state | Notes |
+|---|---|---|
+| Runtime | Implemented | Babylon.js scene, procedural road, vehicles, scenery and effects |
+| Race loop | Implemented | Countdown, acceleration, steering, boost, rivals, traffic, hazards and finish flow |
+| Progression | Showcase-local | Score, coins, combo, checkpoints and mission feedback reset per race |
+| Nitro economy | Implemented | 15 coins earn one charge; Nitro does not regenerate passively |
+| Customization | Implemented | Garage preview, procedural bike paint and rider accent |
+| Persistence | Implemented | Graphics, mute state and garage choices use versioned local storage |
+| Build | Implemented | Vite production build with curated runtime assets and named chunks |
+| CI | Implemented | GitHub Actions runs install, validation, build and preview smoke tests |
+| CD | External | Vercel builds and deploys the repository |
+| Online services | Not implemented | No accounts, API, leaderboard, cloud save or anti-cheat |
+| Production 3D assets | Optional integration path | Current gameplay bike and traffic are procedural; licensed GLB support exists |
 
-| Control | Action |
+## Quick start
+
+### Requirements
+
+- Node.js 20.19 or newer
+- npm
+- A modern desktop browser with WebGL support
+- Chrome, Edge or Firefox recommended
+
+### Install and run locally
+
+```powershell
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite, normally `http://localhost:5173/`.
+
+### Validate before sharing
+
+```powershell
+npm run verify
+```
+
+`npm run verify` runs source checks, asset checks, the production build and a preview-server smoke test.
+
+### Production preview
+
+```powershell
+npm run build
+npm run preview
+```
+
+The generated deployment directory is `dist/`.
+
+## Controls
+
+| Input | Action |
 |---|---|
-| `W` / up arrow | Throttle |
-| `S` / down arrow / space | Brake |
-| `A`, `D` / left and right arrows | Steer |
-| `Shift` | Nitro boost |
-| `E` | Rival attack |
-| `P` / `Esc` | Pause / resume |
-| `R` | Restart |
-| `M` | Mute / unmute |
-| `1`, `2`, `3` | Low, medium, high graphics quality |
+| `W` / Up Arrow | Accelerate |
+| `S` / Down Arrow / Space | Brake |
+| `A`, `D` / Left, Right Arrow | Steer |
+| `Shift` | Use an earned Nitro charge |
+| `E` | Attack a nearby rival |
+| `P` / `Esc` | Pause or resume |
+| `R` | Restart the race |
+| `M` | Mute or unmute audio |
+| `1`, `2`, `3` | Low, medium or high graphics |
+| Touch buttons | Mobile steering, throttle and brake |
+| Device tilt | Optional gyro steering when permission is granted |
 
-Touch buttons appear on narrow screens. Audio only begins after the Start button is clicked (browser autoplay policy).
+Audio begins after the Start button because browsers restrict autoplay before a user gesture.
 
-## Showcase features
+## Gameplay design
 
-- Fully **visible, textured 3D road** with curved geometry, lane markings, road-wear strips, gravel shoulders, guardrails, reflective posts and waypoint gantries.
-- Mountain terrain, layered skyline silhouettes, instanced forest, granite boulders, roadside direction signs, sky atmosphere shader, golden-hour sun.
-- Higher-detail procedural 3D sport bike and rider: fairings, spokes, headlamp, body panels, forks, exhaust, handlebars, helmet.
-- Curved third-person camera, FOV speed response, motorcycle leaning, engine/wind sound synthesized with browser WebAudio, exhaust smoke.
-- Traffic, rival bikes, checkpoints, collisions, integrity, finish, race rank, responsive racing HUD and quality settings.
-- One continuous GOATED RUN: clear alpine light, night atmosphere, morning return, two-way road traffic and a definitive finish transition.
-- Garage selection, local graphics preference, gyro steering, music, event SFX and organized supplied assets.
-- Optional GLB loading path for replacing the procedural motorcycle with licensed/commissioned art.
+Motoline is built around a simple decision loop:
 
-## Scope and production boundary
+```mermaid
+flowchart LR
+    A[Choose racing line] --> B[Collect coins]
+    B --> C{15 coins?}
+    C -- No --> B
+    C -- Yes --> D[Earn Nitro charge]
+    D --> E[Choose boost moment]
+    E --> F[Gain speed and score]
+    F --> G{Obstacle or traffic?}
+    G -- Avoid --> H[Clean-line bonus]
+    G -- Hit --> I[Damage, slowdown and score loss]
+    H --> A
+    I --> A
+```
 
-Motoline is a browser showcase, not a photorealistic AAA simulation. Road, traffic and rider meshes are procedural; the supplied PNG/WEBP library provides art direction, garage previews and scenery references. The audio runtime combines supplied music/SFX with lightweight WebAudio layers. This release has no real accounts, online leaderboard, server-authoritative results or multiplayer.
+### Coins and Nitro
 
-For a connected public launch, follow `docs/ULTIMATE_LEVEL_GAP_ANALYSIS.md` and `docs/SHOWCASE_RELEASE.md` for the required authored assets, backend, security, privacy, licensing and deployment gates.
+Coins have three simultaneous purposes:
 
-## Importing your actual bike model
+1. They add score.
+2. They increase combo pressure because collecting while driving aggressively is valuable.
+3. Every 15 coins create one Nitro charge.
 
-1. Obtain a legally reusable or commissioned `player_bike.glb` (mesh and rider) and place it under `public/assets/models/`.
-2. Model convention: **Y up**, **+Z forward**, **1 unit = 1 metre**, ground-contact origin and length about 2.5 m.
-3. In `src/config.js`, set `bikeModelUrl: '/assets/models/player_bike.glb'`.
-4. The loader in `src/assets.js` will import it and hide the procedural bike. If import fails, the procedural version remains. The GLB inherits the lean/chase gameplay transforms.
-5. For professional use, add LOD, mesh compression, shadow casting for imported meshes and a rigged rider animation system.
+Nitro is intentionally earned rather than passively refilled. A player must decide whether to spend a charge immediately for speed, save it for a rival, use it to recover from a bad section, or target a checkpoint.
+
+The HUD communicates the economy directly:
+
+- `0 / 15`: coins currently contributing toward the next charge.
+- `READY x1`: one or more charges are available.
+- `ACTIVE`: Nitro is being consumed.
+- `COLLECT COINS`: no charge is ready.
+
+### Obstacles
+
+Roadblocks remain in the game because removing them would reduce the importance of racing-line decisions. They now have explicit consequences:
+
+| Choice | Result |
+|---|---|
+| Hit the roadblock | 20 integrity damage, speed reduction, 120-point loss and impact feedback |
+| Pass close but cleanly | 100-point hazard bonus and combo increase |
+| Move early to another lane | Preserve speed and avoid unnecessary damage |
+
+This makes obstacles risk/reward objects instead of decoration.
+
+### Reward feedback
+
+Coin and hazard rewards use lightweight transparent floating text such as `+78` or `HAZARD CLEAN +100`. System events such as `NITRO READY`, `ROADBLOCK HIT` and countdown numbers use the larger notification layer. This separation keeps the environment readable while preserving important decisions.
+
+## System architecture
+
+```mermaid
+flowchart TB
+    HTML[index.html<br/>application shell] --> MAIN[src/main.js<br/>engine bootstrap]
+    CSS[style.css<br/>HUD and responsive UI] --> HTML
+    MAIN --> ENGINE[Babylon.js Engine and Scene]
+    MAIN --> GAME[src/game.js<br/>race state and simulation]
+    MAIN --> UI[src/ui.js<br/>HUD and overlays]
+    MAIN --> INPUT[src/input.js<br/>keyboard touch gyro]
+    MAIN --> AUDIO[src/audio.js<br/>WebAudio and local clips]
+    MAIN --> EFFECTS[src/effects.js<br/>particles and post-processing]
+    GAME --> TRACK[src/track.js<br/>centreline and pose]
+    GAME --> VEHICLES[src/vehicles.js<br/>procedural bikes and cars]
+    GAME --> CONFIG[src/config.js<br/>gameplay constants]
+    ENGINE --> SCENERY[src/scenery.js<br/>road terrain and dressing]
+    SCENERY --> MATERIALS[src/materials.js<br/>PBR and generated signs]
+    SCENERY --> MESH[src/mesh.js<br/>geometry helpers]
+    MAIN --> STORAGE[src/storage.js<br/>local settings and loadout]
+    MAIN --> ASSETS[src/assets.js<br/>optional licensed GLB path]
+```
+
+### Runtime frame flow
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant Main as main.js
+    participant Game as MotolineGame
+    participant UI as RaceUI
+    participant Scene as Babylon Scene
+
+    Browser->>Main: render loop tick
+    Main->>Game: update(deltaTime)
+    Game->>Game: read input and advance race state
+    Game->>UI: publish speed, score, coins, Nitro and damage
+    Game->>Scene: place bike, traffic, camera and effects
+    Main->>Scene: render()
+```
+
+## Race model and equations
+
+The game uses a deliberately readable arcade model rather than a simulation-grade motorcycle solver.
+
+### Track pose
+
+The road is generated from a longitudinal coordinate `z`. The centreline is a sum of sinusoidal sections:
+
+```text
+x(z) = 28 sin(z / 300) + 15 sin(z / 760) + 7 sin(z / 125) + 3 sin(z / 52)
+y(z) = 4.4 sin(z / 330) + 2.4 sin(z / 700) + 1.1 sin(z / 126) + 0.5 sin(z / 56)
+```
+
+Every road edge, camera target, scenery placement and vehicle placement uses the same track pose. This prevents the road, AI and camera from drifting apart.
+
+### Speed
+
+Speed is stored in metres per second and displayed in kilometres per hour:
+
+```text
+displayed_kmh = speed_ms × 3.6
+```
+
+The arcade update combines throttle acceleration, natural drag, braking and Nitro acceleration, then clamps the result to the configured speed ceiling.
+
+### Nitro
+
+```text
+NITRO_COST = 15 coins
+NITRO_DURATION = 3.4 seconds
+NITRO_DRAIN_RATE = 100 / 3.4 fuel units per second
+```
+
+A charge is created when:
+
+```text
+nitro_coin_progress >= NITRO_COST
+```
+
+Holding Shift only activates Nitro on a fresh press when a charge is available. Keeping Shift held cannot repeatedly consume queued charges.
+
+### Score
+
+Coin score is combo-aware:
+
+```text
+coin_points = 40 + floor(combo) × 12
+```
+
+Other score events include:
+
+| Event | Score |
+|---|---:|
+| Distance | Speed-scaled continuous score |
+| Coin | `40 + floor(combo) × 12` |
+| Clean hazard pass | `+100` |
+| Near miss | `+125` |
+| Rival attack | `+350` |
+| Checkpoint | `+500` |
+| Finish | `+1000` |
+| Roadblock impact | `-120` |
+
+### Damage
+
+Guardrails, roadblocks and traffic collisions add integrity damage. The race ends when:
+
+```text
+damage >= 100
+```
+
+## Visual and audio design
+
+### Visual layers
+
+The scene is assembled from:
+
+1. A mathematical road strip with asphalt, lane markings and wear.
+2. Gravel shoulders and guardrails.
+3. Procedural terrain and mountain silhouettes.
+4. Instanced trees, rocks and roadside infrastructure.
+5. Procedural bike, rider, cars and rival bikes.
+6. A shader-driven sky dome.
+7. Fog, lighting, bloom, glow and exhaust/impact particles.
+8. A responsive HTML HUD over the WebGL canvas.
+
+The race transitions through alpine light, night atmosphere and morning return without loading a new level.
+
+### Audio layers
+
+The runtime combines:
+
+- A local OGG music loop.
+- Local impact, checkpoint, finish and engine-rev clips.
+- Synthesized engine oscillators.
+- Synthesized wind noise.
+- Procedural boost and finish cues.
+
+The larger WAV/OGG library is retained as source material, but the Vite production allowlist only ships the clips used by the current runtime.
+
+### Reference figures
+
+These are art-direction references, not runtime 3D screenshots:
+
+| Alpine direction | Garage direction | Environment direction |
+|---|---|---|
+| [Alpine race reference](public/assets/visuals/alpine-race.webp) | [Viper garage preview](public/assets/library/garage/motorcycles/viper-r7-yellow-hd.png) | [Forest combat reference](public/assets/visuals/forest-combat.webp) |
+| [Alpine rivals reference](public/assets/visuals/alpine-rivals.webp) | [Falcon garage preview](public/assets/library/garage/motorcycles/falcon-red-preview.png) | [Canyon reference](public/assets/visuals/desert-canyon.webp) |
 
 ## Project structure
 
-```
-Motoline/
-├── index.html               # racing UI
-├── style.css                # polished HUD and responsive input
-├── package.json             # Vite + Babylon engine
+```text
+MotoLine/
+├── .github/workflows/ci.yml       # GitHub Actions continuous integration
+├── docs/
+│   ├── PROJECT_STRUCTURE.md        # canonical structure and asset policy
+│   ├── PRODUCTION_READINESS.md     # implemented gates and external requirements
+│   ├── SHOWCASE_RELEASE.md         # showcase acceptance checklist
+│   ├── ULTIMATE_LEVEL_GAP_ANALYSIS.md
+│   └── VISUAL_PRODUCTION_PLAN.md
 ├── public/assets/
-│   ├── textures/            # 4 local generated textures
-│   ├── models/              # drop licensed GLBs here
-│   ├── library/             # organized supplied environment, garage and audio assets
-│   └── ui/, visuals/, textures/ # runtime interface and visual resources
+│   ├── textures/                   # active road, gravel and grass textures
+│   ├── ui/                         # logos, markers and finish graphics
+│   ├── visuals/                    # presentation art and thumbnails
+│   ├── models/                     # licensed GLB drop-in location
+│   └── library/                    # organized runtime and reference source assets
+├── scripts/
+│   ├── asset-audit.mjs             # image/audio/model inventory checks
+│   ├── check.mjs                   # syntax, required files and track checks
+│   └── smoke.mjs                   # production preview HTTP smoke test
 ├── src/
-│   ├── main.js              # engine setup, scene, render loop
-│   ├── config.js            # constants
-│   ├── track.js             # curvilinear road data
-│   ├── mesh.js              # geometry tools
-│   ├── materials.js         # PBR materials, generated signs
-│   ├── scenery.js           # road, forest, mountains, signs, sky
-│   ├── vehicles.js          # code-modeled bikes and cars
-│   ├── game.js              # race state, input physics, traffic
-│   ├── effects.js           # bloom, glow, exhaust particles
-│   ├── audio.js             # synthesized engine, wind and SFX
-│   ├── assets.js            # optional GLB import
-│   ├── input.js             # keyboard / touch controls
-│   └── ui.js                # HUD updates and overlays
-├── scripts/check.mjs        # geometry and syntax smoke tests
-└── docs/PRODUCTION_READINESS.md
+│   ├── main.js                     # application composition and render loop
+│   ├── game.js                     # race simulation and gameplay rules
+│   ├── scenery.js                  # road, terrain and environment
+│   ├── vehicles.js                 # procedural vehicle construction
+│   ├── track.js                    # shared road mathematics
+│   ├── materials.js / mesh.js      # rendering helpers
+│   ├── effects.js / audio.js       # feedback systems
+│   ├── input.js / ui.js             # interaction and presentation
+│   ├── themes.js / config.js       # environment and constants
+│   ├── assets.js                   # optional imported model path
+│   └── storage.js                  # local persistence
+├── index.html                      # page shell and HUD markup
+├── style.css                       # complete presentation layer
+├── vite.config.js                  # chunking and runtime asset allowlist
+├── package.json                    # commands and dependencies
+└── package-lock.json               # reproducible dependency versions
 ```
 
-### Diagnostics
+Generated folders are intentionally not source:
 
+```text
+node_modules/   installed dependencies; ignored by Git
+dist/           generated production bundle; ignored by Git
+.vite/          Vite cache; ignored by Git
+coverage/       future test output; ignored by Git
 ```
-npm run check
-npm run build
+
+## Asset organization
+
+### Runtime assets
+
+The production Vite configuration explicitly ships:
+
+- `assets/ui`
+- `assets/visuals`
+- `assets/textures`
+- `assets/models`
+- `assets/library/environment/trees`
+- `assets/library/garage/motorcycles`
+- `assets/library/garage/riders`
+- Selected OGG music and SFX files
+- The single featured concept image used by the menu
+
+### Reference/archive assets
+
+The following remain available in source control for future production work but are not included in the deployment bundle unless added to the allowlist:
+
+- Foliage, rock, sky and weather concept cutouts.
+- Alternate music and WAV source files.
+- Rain and mist overlays.
+- Unused concept-art scenes and thumbnails.
+
+This separation keeps the repository useful for art direction while keeping Vercel deployments smaller.
+
+### Adding a real motorcycle model
+
+1. Obtain a legally reusable or commissioned `player_bike.glb`.
+2. Place it at `public/assets/models/player_bike.glb`.
+3. Use Y-up, +Z-forward, 1 unit = 1 metre, ground-contact origin and approximately 2.5 m overall length.
+4. Set this in `src/config.js`:
+
+```js
+bikeModelUrl: '/assets/models/player_bike.glb'
 ```
 
-GitHub Actions runs `npm ci` and `npm run verify` for pushes and pull requests. Vercel remains responsible for continuous deployment after CI succeeds.
+`src/assets.js` imports the GLB and falls back to the procedural bike if loading fails.
 
-Use DevTools Console (F12) for a red WebGL error overlay or runtime stack trace. Low graphics mode (`1`) is recommended on integrated GPUs.
+## Build, verification and CI
 
-## Source and licensing
+### Local commands
 
-Source code and generated textures created for this showcase release. Third-party runtime: Babylon.js (Apache-2.0 license), Vite (MIT license), fonts served from Google Fonts with local sans-serif fallbacks. The downloaded npm dependencies retain their respective licenses. Verify ownership or licensing for supplied project assets before public commercial distribution. No copyrighted Road Rash assets are copied.
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start Vite development server |
+| `npm run check` | Validate syntax, required files and track geometry |
+| `npm run assets` | Validate visual references and inventory production models/audio |
+| `npm run build` | Create the Vercel-ready production bundle |
+| `npm run smoke` | Serve `dist/` and verify the application shell and key assets |
+| `npm run verify` | Run all checks, build and smoke test |
+| `npm run preview` | Preview the built bundle locally |
+
+### Verification pipeline
+
+```mermaid
+flowchart LR
+    P[Push or pull request] --> C[actions/checkout@v4]
+    C --> N[Node 20.19.x and npm cache]
+    N --> I[npm ci]
+    I --> V[npm run verify]
+    V --> S[Syntax and structure checks]
+    V --> A[Asset audit]
+    V --> B[Vite production build]
+    V --> M[Preview HTTP smoke test]
+    M --> R[Upload dist artifact]
+```
+
+The workflow lives at [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs on pushes and pull requests targeting `main`, `master` or `develop`. Vercel remains the continuous-deployment system.
+
+### What CI does not test yet
+
+- Real browser WebGL rendering.
+- Device-specific GPU behavior.
+- Touch and gyro hardware.
+- Full race completion through browser automation.
+- Memory and frame-time budgets on mobile devices.
+
+These are candidates for a future browser/device test matrix.
+
+## Vercel deployment
+
+Import the GitHub repository into Vercel with:
+
+```text
+Framework preset: Vite
+Root directory: ./
+Build command: npm run build
+Output directory: dist
+Install command: npm install
+Node.js: 20.x or newer
+```
+
+No environment variables are currently required.
+
+Deployment flow:
+
+```mermaid
+flowchart LR
+    G[Git push] --> CI[GitHub Actions CI]
+    G --> V[Vercel build]
+    V --> D[Static dist deployment]
+    D --> U[Browser game]
+    CI -. validation signal .-> G
+```
+
+Vercel can deploy the static showcase now. A future backend would be a separate service and would require API URLs, secrets and environment-specific configuration.
+
+## Design decisions
+
+### Why procedural geometry?
+
+Procedural geometry keeps the showcase self-contained, deterministic and playable without waiting for commissioned 3D assets. The tradeoff is lower visual fidelity than a fully authored production game.
+
+### Why one continuous race?
+
+One road makes camera movement, track progress, environment transitions, score and finish flow easy to understand. It creates a strong presentation arc without a level-loading screen.
+
+### Why keep the obstacles?
+
+Obstacles create line-choice tension. They remain because the player now receives a meaningful clean-pass bonus and a clear impact penalty.
+
+### Why no passive Nitro regeneration?
+
+Passive regeneration made coins feel decorative. Linking one Nitro charge to 15 coins gives collecting a concrete purpose and forces timing decisions.
+
+### Why keep the source asset library?
+
+The library is useful for art direction, future authored production work and licensing review. It is kept out of the deployment bundle by the Vite asset allowlist.
+
+### Why Vite and Babylon.js?
+
+Vite provides a static build/deployment workflow. Babylon.js provides direct browser scene, material, camera, light and particle primitives without requiring a separate engine runtime.
+
+### Why local storage only?
+
+The current product is a showcase, not an account-based service. Local persistence supports user comfort without introducing accounts, consent flows, data retention, authentication or backend security prematurely.
+
+## Troubleshooting
+
+### `npm ci` fails in CI
+
+Confirm that `package-lock.json` is committed and that the runner uses Node 20.19 or newer.
+
+### `actions/checkout` cannot find a remote ref
+
+The workflow run is referencing a commit that no longer exists on the branch, usually after a force-push or amended commit. Push the latest branch state and start a new workflow run instead of rerunning the stale run.
+
+### The Vercel page is blank
+
+Check the Vercel settings:
+
+```text
+Build command: npm run build
+Output directory: dist
+```
+
+Then inspect the browser console for WebGL or asset-loading errors. The application displays a red runtime error panel when 3D initialization fails.
+
+### Audio does not play
+
+Click Start Race first. Browser autoplay policies block audio before a user gesture.
+
+### Performance is low
+
+Press `1` for low graphics, `2` for medium graphics, or `3` for high graphics. The setting is saved locally. The largest future performance gains will come from authored LOD assets, texture compression and a mobile device test matrix.
+
+### A custom model does not load
+
+Confirm the file path, GLB licensing, Y-up orientation, +Z forward convention and ground-contact origin. The procedural bike should remain visible when import fails.
+
+## Production boundary and roadmap
+
+### Implemented foundation
+
+- Playable static browser race.
+- Shared track mathematics for road, scenery, traffic and camera.
+- Earned Nitro economy.
+- Score, combo, coins, hazards, rivals and checkpoints.
+- Responsive HUD, touch controls and gyro option.
+- Curated production asset build.
+- Local persistence and CI verification.
+
+### Next production gates
+
+1. Import a licensed hero motorcycle and rider GLB with LODs and animations.
+2. Add authored rivals, traffic and environment kits.
+3. Tune traction, suspension, braking and surface response.
+4. Add browser automation and device/GPU performance testing.
+5. Replace synthesized layers with commissioned engine, tire, impact and ambience recordings.
+6. Add accessibility review, crash reporting and consent-aware analytics if needed.
+7. Add authentication, cloud save, server-authoritative results and leaderboards only if the product requires connected competition.
+
+### Online-service requirements
+
+A connected release would require authentication, session security, server-authoritative result validation, replay/ghost validation, anti-cheat controls, database-backed profiles and leaderboards, cloud saves, migration strategy, privacy policy, consent, deletion, retention, moderation and deployment monitoring.
+
+## Licensing
+
+Source code and generated textures in this showcase are project material. Babylon.js is distributed under Apache-2.0 and Vite under MIT. npm dependencies retain their respective licenses.
+
+The supplied image/audio library must be reviewed for ownership or commercial-use permission before public commercial distribution. The project intentionally uses an optional licensed/commissioned GLB path and does not ship a production 3D motorcycle model by default.
+
+No copyrighted Road Rash assets are copied or required.
