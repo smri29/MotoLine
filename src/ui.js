@@ -1,11 +1,15 @@
 import {CONFIG,clamp} from './config.js';
+import {trackX} from './track.js';
 const $=id=>document.getElementById(id);
 export class RaceUI{
  constructor(){
-  this.els={speed:$('speed'),distance:$('distance'),timer:$('timer'),rank:$('rank'),health:$('health'),healthBar:$('healthbar'),progress:$('progressbar'),gate:$('gate'),gear:$('gear'),score:$('score'),coins:$('coins'),mode:$('mode'),combo:$('combo'),nitro:$('nitrobar'),nitroStatus:$('nitro-status'),nitroCost:$('nitro-cost'),toast:$('toast'),reward:$('reward'),overlay:$('overlay'),overlayTitle:$('overlay-title'),overlayMessage:$('overlay-message'),overlayButton:$('overlay-button'),fps:$('fps'),missions:[$('mission1'),$('mission2'),$('mission3')]};
+  this.els={speed:$('speed'),distance:$('distance'),timer:$('timer'),rank:$('rank'),health:$('health'),healthBar:$('healthbar'),progress:$('progressbar'),gate:$('gate'),gear:$('gear'),score:$('score'),coins:$('coins'),mode:$('mode'),combo:$('combo'),comboMultiplier:$('combo-multiplier'),nitro:$('nitrobar'),nitroStatus:$('nitro-status'),nitroCost:$('nitro-cost'),toast:$('toast'),reward:$('reward'),overlay:$('overlay'),overlayTitle:$('overlay-title'),overlayMessage:$('overlay-message'),overlayButton:$('overlay-button'),fps:$('fps'),mapPath:$('maproad'),mapPlayer:$('map-player'),mapSector:$('map-sector'),missions:[$('mission1'),$('mission2'),$('mission3')]};
   document.body.classList.add('menu-open');
   this.toastExpire=0;
+  this.buildMap();
  }
+ buildMap(){if(!this.els.mapPath)return;const points=[];for(let z=0;z<=CONFIG.raceLength;z+=70){const x=66+clamp(trackX(z)/74,-.48,.48)*66,y=174-(z/CONFIG.raceLength)*160;points.push(`${z===0?'M':'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);}this.els.mapPath.setAttribute('d',points.join(' '));}
+ updateMap(z){if(!this.els.mapPlayer)return;const x=66+clamp(trackX(z)/74,-.48,.48)*66,y=174-(clamp(z/CONFIG.raceLength,0,1))*160;this.els.mapPlayer.style.left=`${(x/132)*100}%`;this.els.mapPlayer.style.top=`${(y/180)*100}%`;if(this.els.mapSector)this.els.mapSector.textContent=z<CONFIG.raceLength/3?'ALPINE':z<CONFIG.raceLength*2/3?'NIGHT':'MORNING';}
  formatTime(t){const v=Math.max(0,Math.floor(t));return `${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`;}
  update(g){
   this.els.speed.textContent=String(Math.round(g.speed*3.6)).padStart(3,'0');
@@ -22,11 +26,12 @@ export class RaceUI{
   if(this.els.score)this.els.score.textContent=Math.floor(g.score).toLocaleString();
   if(this.els.coins)this.els.coins.textContent=String(g.coins).padStart(2,'0');
   if(this.els.mode)this.els.mode.textContent=CONFIG.race.label;
-  if(this.els.combo){this.els.combo.classList.toggle('active',g.combo>=.8);this.els.combo.querySelector('strong').textContent=`x${Math.max(1,Math.floor(g.combo)+1)}`;this.els.combo.querySelector('span').textContent=`+${Math.floor(g.score%1000).toLocaleString()}`;}
+  if(this.els.combo){this.els.combo.classList.toggle('active',g.combo>=.8);this.els.combo.querySelector('strong').textContent=`x${Math.max(1,Math.floor(g.combo)+1)}`;this.els.combo.querySelector('span').textContent=`+${Math.floor(g.score%1000).toLocaleString()}`;if(this.els.comboMultiplier)this.els.comboMultiplier.textContent=`SCORE x${g.scoreMultiplier().toFixed(1)}`;}
   if(this.els.nitro){const ready=g.nitro>0||g.nitroCharges>0;const width=g.boosting||g.nitro>0?g.nitro:(g.nitroCharges>0?100:(g.nitroCoinProgress/CONFIG.nitroCoinCost)*100);this.els.nitro.style.width=`${width}%`;this.els.nitro.parentElement.classList.toggle('boosting',g.boosting);this.els.nitro.parentElement.classList.toggle('ready',ready&&!g.boosting);}
   if(this.els.nitroCost)this.els.nitroCost.textContent=g.nitroCharges>0?`READY x${g.nitroCharges}`:`${g.nitroCoinProgress} / ${CONFIG.nitroCoinCost}`;
   if(this.els.nitroStatus)this.els.nitroStatus.textContent=g.boosting?'ACTIVE':g.nitro>0?'READY':g.nitroCharges>0?'READY':'COLLECT COINS';
-  if(this.els.missions?.length){const values=[`${g.nitroCoinProgress} / ${CONFIG.nitroCoinCost}`,`${Math.max(0,3-(g.crashes||0))} / 3`,`${Math.floor(g.boostSeconds)} / 8s`];this.els.missions.forEach((el,i)=>{if(el)el.querySelector('i').textContent=values[i];el?.classList.toggle('complete',[g.nitroCharges>0||g.nitro>0,(g.crashes||0)<=0&&g.z>CONFIG.startingZ+200,g.boostSeconds>=8][i]);});}
+  if(this.els.missions?.length){const values=[`${Math.min(1,g.nitroChargesEarned||0)} / 1`,`${Math.min(3,g.cleanCheckpoints||0)} / 3`,`${Math.min(8,Math.floor(g.boostSeconds))} / 8s`];this.els.missions.forEach((el,i)=>{if(el)el.querySelector('i').textContent=values[i];el?.classList.toggle('complete',Boolean(g.missionsDone?.[i]));});}
+  this.updateMap(g.z);
  }
  toast(s){this.els.toast.textContent=s;this.els.toast.classList.add('visible');this.toastExpire=performance.now()+2100;}
  reward(s){if(!this.els.reward)return;this.els.reward.textContent=s;this.els.reward.classList.remove('visible');void this.els.reward.offsetWidth;this.els.reward.classList.add('visible');clearTimeout(this.rewardTimer);this.rewardTimer=setTimeout(()=>this.els.reward.classList.remove('visible'),1050);}

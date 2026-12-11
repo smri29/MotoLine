@@ -1,0 +1,37 @@
+import {test,expect} from '@playwright/test';
+
+test('boots the race and responds to throttle input', async ({page}) => {
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/?test=1');
+  await expect(page.locator('#game')).toBeVisible();
+  await page.evaluate(()=>window.__motolineTest.start());
+  await page.keyboard.down('w');
+  await expect.poll(async()=>Number(await page.locator('#speed').textContent())).toBeGreaterThan(0);
+  await page.keyboard.up('w');
+  expect(errors).toEqual([]);
+});
+
+test('15 coins create a Nitro charge and Shift consumes it', async ({page}) => {
+  await page.goto('/?test=1');
+  await page.evaluate(()=>window.__motolineTest.start());
+  await page.keyboard.down('w');
+  await expect.poll(async()=>Number(await page.locator('#speed').textContent())).toBeGreaterThan(20);
+  await page.evaluate(()=>window.__motolineTest.grantCoins(15));
+  await expect(page.locator('#nitro-cost')).toHaveText('READY x1');
+  await page.keyboard.down('Shift');
+  await expect(page.locator('#nitro-status')).toHaveText('ACTIVE');
+  await page.keyboard.up('Shift');
+  await page.keyboard.up('w');
+});
+
+test('pause, resume and finish result summary work', async ({page}) => {
+  await page.goto('/?test=1');
+  await page.evaluate(()=>window.__motolineTest.start());
+  await page.keyboard.press('p');
+  await expect(page.locator('#overlay-title')).toHaveText('RACE PAUSED');
+  await page.evaluate(()=>window.__motolineTest.start());
+  await page.evaluate(()=>window.__motolineTest.finish());
+  await expect(page.locator('#overlay-title')).toHaveText('RACE COMPLETE');
+  await expect(page.locator('#overlay-message')).toContainText('Top speed');
+});

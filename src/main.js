@@ -16,7 +16,8 @@ document.title='Motoline — Ride Beyond Limits';
 const eyebrow=document.querySelector('.eyebrow');if(eyebrow)eyebrow.textContent='MOTOLINE / SEASON ZERO';
 function showError(e){console.error(e);ui.error(e);}
 async function initialize(){
- const engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true});
+ const testMode=new URLSearchParams(location.search).has('test');
+ const engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:!testMode});
  engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.08));
  const scene=new Scene(engine);
  scene.clearColor=new Color4(.58,.74,.75,1);
@@ -30,9 +31,11 @@ async function initialize(){
  const camera=new FreeCamera('Velocity chase camera',new Vector3(0,5,-13),scene);
  camera.minZ=.09;camera.maxZ=1400;camera.fov=.78;scene.activeCamera=camera;
  const mats=makeMaterials(scene);
- const sky=createSky(scene);const scenery=createScenery(scene,mats);const themeDressing=scenery.themes;
- const shadow=new ShadowGenerator(1024,sun);
- shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=18;shadow.bias=.001;
+ const sky=testMode?null:createSky(scene);
+ const scenery=testMode?{themes:{setTheme(){}}}:createScenery(scene,mats);
+ const themeDressing=scenery.themes;
+ const shadow=testMode?null:new ShadowGenerator(1024,sun);
+ if(shadow){shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=18;shadow.bias=.001;}
  const audio=new AudioManager(save.muted);
  let currentTheme='alpine';
  const setTheme=key=>{currentTheme=THEMES[key]?key:'alpine';const theme=applySceneTheme(scene,sun,sky,currentTheme);themeDressing.setTheme(currentTheme);document.documentElement.style.setProperty('--theme-art',`url('${theme.art}')`);document.documentElement.style.setProperty('--theme-accent',theme.sun);return theme;};
@@ -47,16 +50,17 @@ async function initialize(){
   ui.toast(['','LOW GRAPHICS','MEDIUM GRAPHICS','HIGH GRAPHICS'][level]);
  };
  input=makeInput({pause:()=>game?.pause(),restart:()=>game?.restart(),mute:()=>{const on=audio.toggle();savePatch({muted:audio.muted});ui.toast(on?'SOUND ON':'SOUND MUTED');},quality:setQuality});
- game=new MotolineGame({scene,camera,input,ui,audio,effects:null,shadow});
+ game=new MotolineGame({scene,camera,input,ui,audio,effects:null,shadow,testMode});
  applySceneTheme(scene,sun,sky,currentTheme,mats,game.bike);
  game.setTheme=setTheme;
- for(const m of game.bike.visual.getChildMeshes(false))if(m.isVisible)shadow.addShadowCaster(m);
- effects=makeEffects(scene,camera,game.bike);game.effects=effects;effects.setTheme?.(THEMES[currentTheme]);
+ if(shadow)for(const m of game.bike.visual.getChildMeshes(false))if(m.isVisible)shadow.addShadowCaster(m);
+ effects=testMode?{quality(){},setTheme(){},update(){},hit(){}}:makeEffects(scene,camera,game.bike);game.effects=effects;effects.setTheme?.(THEMES[currentTheme]);
  const recommendedQuality=()=>{const memory=navigator.deviceMemory||8,cores=navigator.hardwareConcurrency||8,mobile=matchMedia('(max-width: 800px)').matches;return memory<=3||cores<=4?1:mobile||memory<=6?2:3;};
  let bootQuality=save.quality||recommendedQuality();setQuality(bootQuality);
  if(CONFIG.bikeModelUrl)replaceProceduralBike(scene,game.bike,CONFIG.bikeModelUrl);
  const startButton=document.getElementById('overlay-button');startButton.onclick=()=>game.start();
  game.setMode();
+ if(testMode)window.__motolineTest={state:()=>({speed:game.speed,coins:game.coins,nitro:game.nitro,nitroCharges:game.nitroCharges,missions:[...game.missionsDone]}),start:()=>game.debugStart(),grantCoins:(count=CONFIG.nitroCoinCost)=>game.debugGrantCoins(count),finish:()=>game.finish(true)};
  document.getElementById('gyro')?.addEventListener('click',async()=>{const ok=await input.enableGyro();ui.toast(ok?'TILT STEERING ENABLED':'TILT STEERING UNAVAILABLE');});
  document.getElementById('privacy').onclick=()=>ui.showOverlay('PRIVACY & DATA','Motoline stores only local graphics preferences in this showcase build. It does not create accounts, collect telemetry, or upload race results. A connected release will require explicit consent and a published privacy policy.','BACK TO MENU',()=>ui.hideOverlay());
  document.getElementById('mute').onclick=()=>{const on=audio.toggle();savePatch({muted:audio.muted});ui.toast(on?'SOUND ON':'SOUND MUTED');};
@@ -84,7 +88,7 @@ async function initialize(){
   atmosphereBlend=environmentIndex===0&&fromTheme===toTheme?1:Math.min(1,atmosphereBlend+dt/7);
   atmosphereApplyClock+=dt;if(atmosphereApplyClock<.033)return;atmosphereApplyClock=0;
   const t=atmosphereBlend,from=themeCache[fromKey],to=themeCache[toKey],clear=blendColor(from.clear,to.clear,t,blendClear),fog=blendColor(from.fog,to.fog,t,blendFog),ambient=blendColor(from.ambient,to.ambient,t,blendAmbient),sunColor=blendColor(from.sun,to.sun,t,blendSun);blendDir.x=from.dir.x+(to.dir.x-from.dir.x)*t;blendDir.y=from.dir.y+(to.dir.y-from.dir.y)*t;blendDir.z=from.dir.z+(to.dir.z-from.dir.z)*t;blendDir.normalize();
-  scene.clearColor.r=clear.r;scene.clearColor.g=clear.g;scene.clearColor.b=clear.b;scene.fogColor.copyFrom(fog);scene.ambientColor.copyFrom(ambient);scene.fogDensity=lerp(fromTheme.fogDensity,toTheme.fogDensity,t);sun.diffuse.copyFrom(sunColor);sun.specular.copyFrom(sunColor);sun.intensity=lerp(fromTheme.sunIntensity,toTheme.sunIntensity,t);sun.direction.copyFrom(blendDir);mats.road.roughness=lerp(fromTheme.roadRoughness,toTheme.roadRoughness,t);mats.road.metallic=lerp(fromTheme.roadMetallic,toTheme.roadMetallic,t);game.bike.headlight.intensity=lerp(fromTheme.headlights,toTheme.headlights,t);sky.setBlend?.(fromTheme,toTheme,t);};
+  scene.clearColor.r=clear.r;scene.clearColor.g=clear.g;scene.clearColor.b=clear.b;scene.fogColor.copyFrom(fog);scene.ambientColor.copyFrom(ambient);scene.fogDensity=lerp(fromTheme.fogDensity,toTheme.fogDensity,t);sun.diffuse.copyFrom(sunColor);sun.specular.copyFrom(sunColor);sun.intensity=lerp(fromTheme.sunIntensity,toTheme.sunIntensity,t);sun.direction.copyFrom(blendDir);mats.road.roughness=lerp(fromTheme.roadRoughness,toTheme.roadRoughness,t);mats.road.metallic=lerp(fromTheme.roadMetallic,toTheme.roadMetallic,t);game.bike.headlight.intensity=lerp(fromTheme.headlights,toTheme.headlights,t);sky?.setBlend?.(fromTheme,toTheme,t);};
  engine.runRenderLoop(()=>{
   const now=performance.now(),dt=Math.min(.05,(now-last.t)/1000);last.t=now;
   try{game.update(dt);syncEnvironment(dt);ui.tick();scene.render();last.sum+=dt;last.count++;

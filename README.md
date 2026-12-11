@@ -393,14 +393,15 @@ bikeModelUrl: '/assets/models/player_bike.glb'
 | `npm run assets` | Validate visual references and inventory production models/audio |
 | `npm run build` | Create the Vercel-ready production bundle |
 | `npm run smoke` | Serve `dist/` and verify the application shell and key assets |
-| `npm run verify` | Run all checks, build and smoke test |
+| `npm run test:browser` | Build the app and run Playwright gameplay tests |
+| `npm run verify` | Run static checks, asset audit, build and smoke test |
 | `npm run preview` | Preview the built bundle locally |
 
 ### Verification pipeline
 
 ```mermaid
 flowchart LR
-    P[Push or pull request] --> C[actions/checkout@v4]
+    P[Push or pull request] --> C[actions/checkout@v7]
     C --> N[Node 20.19.x and npm cache]
     N --> I[npm ci]
     I --> V[npm run verify]
@@ -408,20 +409,23 @@ flowchart LR
     V --> A[Asset audit]
     V --> B[Vite production build]
     V --> M[Preview HTTP smoke test]
-    M --> R[Upload dist artifact]
+    M --> W[Install Chromium]
+    W --> T[Playwright gameplay tests]
+    T --> R[Upload dist and test reports]
 ```
 
 The workflow lives at [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs on pushes and pull requests targeting `main`, `master` or `develop`. Vercel remains the continuous-deployment system.
 
-### What CI does not test yet
+### CI coverage and known boundaries
 
-- Real browser WebGL rendering.
-- Device-specific GPU behavior.
-- Touch and gyro hardware.
-- Full race completion through browser automation.
-- Memory and frame-time budgets on mobile devices.
+CI now validates the production bundle in Chromium with a dedicated lightweight
+test mode. It covers boot, throttle input, the 15-coin Nitro economy, Shift
+activation, pause/resume, and the finish summary. The test mode removes scenery,
+post-processing and excess traffic only to keep headless WebGL deterministic;
+the normal build still renders the complete game scene.
 
-These are candidates for a future browser/device test matrix.
+Touch/gyro hardware, device-specific GPU behavior, and mobile memory/frame-time
+budgets remain manual or future device-matrix checks.
 
 ## Vercel deployment
 

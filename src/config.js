@@ -8,9 +8,13 @@ export const CONFIG = Object.freeze({
   roadHalfWidth: 8.6,
   shoulderHalfWidth: 11.0,
   trafficCount: 24,
+  coinCount: 45,
+  coinStart: 260,
+  coinSpacing: 115,
   nitroCoinCost: 15,
   nitroDuration: 3.4,
   coinBasePoints: 40,
+  missionReward: 250,
   bikeModelUrl: null, // put a licensed .glb into public/assets/models/ and set path here
   graphics: 'high',
   race: Object.freeze({label:'GOATED RUN',subtitle:'One road. Every condition. No second chances.',timed:false}),

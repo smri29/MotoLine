@@ -37,11 +37,28 @@ jobs:
       - name: Run project verification
         run: npm run verify
 
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser gameplay tests
+        run: npx playwright test
+
       - name: Upload production bundle
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: motoline-dist-${{ github.sha }}
           path: dist/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload browser test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motoline-playwright-report-${{ github.sha }}
+          path: |
+            playwright-report/
+            test-results/
           if-no-files-found: ignore
           retention-days: 7
