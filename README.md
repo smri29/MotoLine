@@ -489,7 +489,7 @@ Confirm that `package-lock.json` is committed and that the runner uses Node 20.1
 
 ### `actions/checkout` cannot find a remote ref
 
-The workflow run is referencing a commit that no longer exists on the branch, usually after a force-push or amended commit. Push the latest branch state and start a new workflow run instead of rerunning the stale run.
+The repository uses SHA-256 Git objects. The CI workflow therefore uses `actions/checkout@v7`, which includes SHA-256 repository support. If an older workflow run reports `mismatched algorithms: client sha1; server sha256` or references a missing commit, push the updated workflow and start a new run rather than rerunning the stale run. A force-push or amended commit can also make an old run reference a commit that no longer exists on the branch.
 
 ### The Vercel page is blank
 
