@@ -1,6 +1,6 @@
 /** Hybrid audio runtime: supplied music/SFX assets plus lightweight original WebAudio layers. */
 export class AudioManager {
- constructor(){this.ctx=null;this.muted=false;this.ready=false;this.volume=.65;this.nextMusic=0;this.musicStep=0;this.wasBoosting=false;this.wasBraking=false;this.sfx={};this.boostSynth=null;}
+ constructor(muted=false){this.ctx=null;this.muted=Boolean(muted);this.ready=false;this.volume=.65;this.nextMusic=0;this.musicStep=0;this.wasBoosting=false;this.wasBraking=false;this.sfx={};this.boostSynth=null;}
  async unlock(){
   if(this.ready){if(this.ctx?.state==='suspended')await this.ctx.resume();return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
