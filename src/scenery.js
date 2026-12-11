@@ -163,22 +163,13 @@ function signs(scene,mats){
  const banner=MeshBuilder.CreatePlane('finish banner face',{width:10.5,height:1.65,sideOrientation:Mesh.DOUBLESIDE},scene);banner.parent=node;banner.position.set(0,7.15,-.58);banner.material=finishText;
 }
 function createThemeDressing(scene,mats){
- const roots={};for(const key of ['alpine','neon','canyon']){roots[key]=new TransformNode(`theme dressing ${key}`,scene);roots[key].setEnabled(false);}
- const neonGlow=unlit(scene,'neon cyan signage','#47dff0'),neonPink=unlit(scene,'neon magenta signage','#f04dce');
+ const roots={alpine:new TransformNode('theme dressing alpine',scene)};roots.alpine.setEnabled(false);
+ const lightMaterial=unlit(scene,'alpine roadside light','#47dff0');
  for(let z=80;z<CONFIG.raceLength;z+=170){
-  for(const side of [-1,1]){
-   const p=pose(z,side*(27+(z%3)*7)),h=7+(z%5)*3,node=new TransformNode(`neon tower ${z} ${side}`,scene);node.parent=roots.neon;node.position.set(p.x,p.y,p.z);node.rotation.y=pose(z,0).a;
-   box(scene,'city tower',node,mats.rock2,7,h,7,0,h/2,0);box(scene,'cyan tower crown',node,neonGlow,7.2,.12,7.2,0,h-.3,0);
-   for(let row=1;row<Math.min(6,Math.floor(h/2));row++)for(const x of [-2.5,2.5])box(scene,'tower window',node,row%2?neonGlow:neonPink,.18,.28,.08,x,row*1.55,-3.53);
-  }
+   // Alpine dressing is the only selectable runtime chapter. Future city/canyon
+   // packs belong in separate authored track modules rather than hidden geometry.
    const p=pose(z,0),lamp=new TransformNode(`roadside light ${z}`,scene);lamp.parent=roots.alpine;lamp.position.set(p.x,p.y,p.z);lamp.rotation.y=p.a;
-  for(const x of [-10.8,10.8]){box(scene,'roadside light pole',lamp,mats.post,.08,4.3,.08,x,2.15,0);box(scene,'roadside light',lamp,neonGlow,.35,.08,.35,x,4.3,0);}
- }
- const desertRock=pbr(scene,'red canyon stone','#9d5638',1),cactus=unlit(scene,'cactus highlight','#5e9a69');
- for(let z=30;z<CONFIG.raceLength+80;z+=115)for(const side of [-1,1]){
-  const p=pose(z,side*(18+(z%4)*8)),node=new TransformNode(`canyon dressing ${z} ${side}`,scene);node.parent=roots.canyon;node.position.set(p.x,p.y,p.z);node.rotation.y=pose(z,0).a;
-  const rock=MeshBuilder.CreateIcoSphere('red canyon boulder',{radius:1,subdivisions:1,flat:true},scene);rock.parent=node;rock.material=desertRock;rock.position.set(0,1.2,0);rock.scaling.set(2.4,1.7,1.5);
-  if(z%3!==0){cyl(scene,'cactus trunk',node,cactus,.18,.24,2.6,side*.9,1.3,0,8);cyl(scene,'cactus arm',node,cactus,.11,.14,1.0,side*1.35,1.5,0,8).rotation.z=side*.9;}
+   for(const x of [-10.8,10.8]){box(scene,'roadside light pole',lamp,mats.post,.08,4.3,.08,x,2.15,0);box(scene,'roadside light',lamp,lightMaterial,.35,.08,.35,x,4.3,0);}
  }
  return {setTheme(key){for(const [name,root] of Object.entries(roots))root.setEnabled(name===key);}};
 }

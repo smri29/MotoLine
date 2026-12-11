@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {CONFIG} from '../src/config.js';
 import {pose,trackX,trackY} from '../src/track.js';
 const here=path.resolve(import.meta.dirname,'..');
-const required=['index.html','style.css','src/main.js','src/scenery.js','src/mesh.js','src/vehicles.js','src/track.js','src/game.js','src/audio.js','src/assets.js','src/effects.js','src/ui.js',
+const required=['index.html','style.css','vite.config.js','docs/PROJECT_STRUCTURE.md','docs/PRODUCTION_READINESS.md','src/main.js','src/scenery.js','src/mesh.js','src/vehicles.js','src/track.js','src/game.js','src/audio.js','src/assets.js','src/effects.js','src/ui.js','src/storage.js',
  'public/assets/textures/asphalt.webp','public/assets/textures/asphalt_normal.webp','public/assets/textures/gravel.webp','public/assets/textures/grass.webp'];
 for(const f of required)if(!fs.existsSync(path.join(here,f)))throw Error('Missing: '+f);
 for(const f of fs.readdirSync(path.join(here,'src')).filter(f=>f.endsWith('.js'))){execFileSync(process.execPath,['--check',path.join(here,'src',f)]);}

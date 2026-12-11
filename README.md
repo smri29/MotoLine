@@ -87,7 +87,7 @@ Motoline/
 │   ├── input.js             # keyboard / touch controls
 │   └── ui.js                # HUD updates and overlays
 ├── scripts/check.mjs        # geometry and syntax smoke tests
-└── docs/PRODUCTION_ARCHITECTURE.md
+└── docs/PRODUCTION_READINESS.md
 ```
 
 ### Diagnostics

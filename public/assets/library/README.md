@@ -15,4 +15,4 @@ Assets only. No game source or new game version.
 - Music: redline_rush (150 BPM), neon_pursuit (132 BPM), garage_afterhours (108 BPM).
 
 ## Runtime policy
-The library is already organized under `public/assets/library/`; there are no batch folders in the playable project. Motoline uses the verified music, event SFX, vehicle previews and transparent environment cutouts. Rain recordings and overlay images are retained as archived references and are not loaded by the race runtime because the showcase build prioritizes stable frame pacing.
+The library is organized under `public/assets/library/`. Motoline uses the verified music, event SFX, garage previews and transparent tree cutouts. Foliage, rocks, sky, weather, concept art and alternate WAV/OGG files are retained as source/reference material. They are not loaded by the race runtime, and the Vite production allowlist keeps them out of the deployment bundle unless explicitly enabled.
