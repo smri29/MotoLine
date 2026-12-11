@@ -22,6 +22,11 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # Use the current branch ref instead of a possibly stale event SHA.
+          # This keeps CI recoverable after amended commits or force-pushes.
+          ref: ${{ github.event_name == 'pull_request' && github.ref || github.ref_name }}
+          fetch-depth: 1
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
