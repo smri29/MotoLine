@@ -97,6 +97,8 @@ npm run check
 npm run build
 ```
 
+GitHub Actions runs `npm ci` and `npm run verify` for pushes and pull requests. Vercel remains responsible for continuous deployment after CI succeeds.
+
 Use DevTools Console (F12) for a red WebGL error overlay or runtime stack trace. Low graphics mode (`1`) is recommended on integrated GPUs.
 
 ## Source and licensing
