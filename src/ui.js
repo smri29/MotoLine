@@ -2,7 +2,7 @@ import {CONFIG,clamp} from './config.js';
 const $=id=>document.getElementById(id);
 export class RaceUI{
  constructor(){
-  this.els={speed:$('speed'),distance:$('distance'),timer:$('timer'),rank:$('rank'),health:$('health'),healthBar:$('healthbar'),progress:$('progressbar'),gate:$('gate'),gear:$('gear'),score:$('score'),coins:$('coins'),mode:$('mode'),combo:$('combo'),nitro:$('nitrobar'),toast:$('toast'),overlay:$('overlay'),overlayTitle:$('overlay-title'),overlayMessage:$('overlay-message'),overlayButton:$('overlay-button'),fps:$('fps'),missions:[$('mission1'),$('mission2'),$('mission3')]};
+  this.els={speed:$('speed'),distance:$('distance'),timer:$('timer'),rank:$('rank'),health:$('health'),healthBar:$('healthbar'),progress:$('progressbar'),gate:$('gate'),gear:$('gear'),score:$('score'),coins:$('coins'),mode:$('mode'),combo:$('combo'),nitro:$('nitrobar'),nitroStatus:$('nitro-status'),nitroCost:$('nitro-cost'),toast:$('toast'),reward:$('reward'),overlay:$('overlay'),overlayTitle:$('overlay-title'),overlayMessage:$('overlay-message'),overlayButton:$('overlay-button'),fps:$('fps'),missions:[$('mission1'),$('mission2'),$('mission3')]};
   document.body.classList.add('menu-open');
   this.toastExpire=0;
  }
@@ -23,10 +23,13 @@ export class RaceUI{
   if(this.els.coins)this.els.coins.textContent=String(g.coins).padStart(2,'0');
   if(this.els.mode)this.els.mode.textContent=CONFIG.race.label;
   if(this.els.combo){this.els.combo.classList.toggle('active',g.combo>=.8);this.els.combo.querySelector('strong').textContent=`x${Math.max(1,Math.floor(g.combo)+1)}`;this.els.combo.querySelector('span').textContent=`+${Math.floor(g.score%1000).toLocaleString()}`;}
-  if(this.els.nitro){this.els.nitro.style.width=`${g.nitro}%`;this.els.nitro.parentElement.classList.toggle('boosting',g.boosting);}
-  if(this.els.missions?.length){const values=[`${g.coins} / 6`,`${Math.max(0,3-(g.crashes||0))} / 3`,`${Math.floor(g.boostSeconds)} / 8s`];this.els.missions.forEach((el,i)=>{if(el)el.querySelector('i').textContent=values[i];el?.classList.toggle('complete',[g.coins>=6,(g.crashes||0)<=0&&g.z>CONFIG.startingZ+200,g.boostSeconds>=8][i]);});}
+  if(this.els.nitro){const ready=g.nitro>0||g.nitroCharges>0;const width=g.boosting||g.nitro>0?g.nitro:(g.nitroCharges>0?100:(g.nitroCoinProgress/CONFIG.nitroCoinCost)*100);this.els.nitro.style.width=`${width}%`;this.els.nitro.parentElement.classList.toggle('boosting',g.boosting);this.els.nitro.parentElement.classList.toggle('ready',ready&&!g.boosting);}
+  if(this.els.nitroCost)this.els.nitroCost.textContent=g.nitroCharges>0?`READY x${g.nitroCharges}`:`${g.nitroCoinProgress} / ${CONFIG.nitroCoinCost}`;
+  if(this.els.nitroStatus)this.els.nitroStatus.textContent=g.boosting?'ACTIVE':g.nitro>0?'READY':g.nitroCharges>0?'READY':'COLLECT COINS';
+  if(this.els.missions?.length){const values=[`${g.nitroCoinProgress} / ${CONFIG.nitroCoinCost}`,`${Math.max(0,3-(g.crashes||0))} / 3`,`${Math.floor(g.boostSeconds)} / 8s`];this.els.missions.forEach((el,i)=>{if(el)el.querySelector('i').textContent=values[i];el?.classList.toggle('complete',[g.nitroCharges>0||g.nitro>0,(g.crashes||0)<=0&&g.z>CONFIG.startingZ+200,g.boostSeconds>=8][i]);});}
  }
  toast(s){this.els.toast.textContent=s;this.els.toast.classList.add('visible');this.toastExpire=performance.now()+2100;}
+ reward(s){if(!this.els.reward)return;this.els.reward.textContent=s;this.els.reward.classList.remove('visible');void this.els.reward.offsetWidth;this.els.reward.classList.add('visible');clearTimeout(this.rewardTimer);this.rewardTimer=setTimeout(()=>this.els.reward.classList.remove('visible'),1050);}
  tick(){if(this.toastExpire&&performance.now()>this.toastExpire){this.els.toast.classList.remove('visible');this.toastExpire=0;}}
  hideOverlay(){this.els.overlay.classList.add('hidden');document.body.classList.remove('menu-open');}
  showOverlay(title,msg,button,onClick){this.els.overlay.classList.remove('hidden');document.body.classList.add('menu-open');this.els.overlayTitle.textContent=title;this.els.overlayMessage.textContent=msg;this.els.overlayButton.textContent=button;this.els.overlayButton.onclick=onClick;}

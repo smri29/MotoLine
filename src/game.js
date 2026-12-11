@@ -26,7 +26,7 @@ export class MotolineGame {
   for(let i=0;i<28;i++){const z=300+i*185,lane=RACE_LANES[i%RACE_LANES.length],p=pose(z,lane),root=new TransformNode(`coin ${i}`,this.scene);root.position.set(p.x,p.y+1.12,p.z);root.rotation.y=p.a;const disk=MeshBuilder.CreateCylinder(`coin face ${i}`,{diameter:.82,height:.13,tessellation:32},this.scene);disk.parent=root;disk.material=coinMat;disk.rotation.x=Math.PI/2;const rim=MeshBuilder.CreateTorus(`coin rim ${i}`,{diameter:.82,thickness:.075,tessellation:24},this.scene);rim.parent=root;rim.material=coinEdge;rim.rotation.x=Math.PI/2;this.pickups.push({mesh:root,z,lane,taken:false});}
   const hazardMat=new StandardMaterial('road hazard red',this.scene);hazardMat.diffuseColor=new Color3(.86,.08,.035);hazardMat.emissiveColor=new Color3(.22,.015,.005);
   const hazardGold=new StandardMaterial('road hazard yellow',this.scene);hazardGold.diffuseColor=new Color3(1,.62,.08);hazardGold.emissiveColor=new Color3(.18,.06,.005);
-  for(let i=0;i<18;i++){const z=420+i*285,lane=RACE_LANES[i%RACE_LANES.length],p=pose(z,lane),root=new TransformNode(`hard roadblock ${i}`,this.scene);root.position.set(p.x,p.y,p.z);root.rotation.y=p.a;const barrier=MeshBuilder.CreateBox(`hard barrier ${i}`,{width:3.5,height:1.12,depth:.48},this.scene);barrier.parent=root;barrier.material=hazardMat;barrier.position.y=.58;for(const x of [-1.2,0,1.2]){const stripe=MeshBuilder.CreateBox(`barrier warning stripe ${i}`,{width:.32,height:1.18,depth:.52},this.scene);stripe.parent=root;stripe.material=hazardGold;stripe.position.set(x,.58,-.02);stripe.rotation.z=-.52;}const lamp=MeshBuilder.CreateSphere(`barrier beacon ${i}`,{diameter:.2,segments:10},this.scene);lamp.parent=root;lamp.material=hazardGold;lamp.position.set(0,1.35,-.02);this.obstacles.push({mesh:root,z,lane,hit:false});}
+  for(let i=0;i<18;i++){const z=420+i*285,lane=RACE_LANES[i%RACE_LANES.length],p=pose(z,lane),root=new TransformNode(`hard roadblock ${i}`,this.scene);root.position.set(p.x,p.y,p.z);root.rotation.y=p.a;const barrier=MeshBuilder.CreateBox(`hard barrier ${i}`,{width:3.5,height:1.12,depth:.48},this.scene);barrier.parent=root;barrier.material=hazardMat;barrier.position.y=.58;for(const x of [-1.2,0,1.2]){const stripe=MeshBuilder.CreateBox(`barrier warning stripe ${i}`,{width:.32,height:1.18,depth:.52},this.scene);stripe.parent=root;stripe.material=hazardGold;stripe.position.set(x,.58,-.02);stripe.rotation.z=-.52;}const lamp=MeshBuilder.CreateSphere(`barrier beacon ${i}`,{diameter:.2,segments:10},this.scene);lamp.parent=root;lamp.material=hazardGold;lamp.position.set(0,1.35,-.02);this.obstacles.push({mesh:root,z,lane,hit:false,passed:false});}
  }
  setMode(){this.mode='goated';this.reset();this.ui.configureMode();}
  makeTraffic(){
@@ -43,14 +43,14 @@ export class MotolineGame {
     }
   }
   reset(){
-  this.z=CONFIG.startingZ;this.offset=-3.8;this.speed=0;this.elapsed=0;this.score=0;this.scoreBreakdown={distance:0,coins:0,combat:0,checkpoints:0,nearMiss:0,bonuses:0};this.coins=0;this.combo=0;this.nitro=100;this.boosting=false;this.boostSeconds=0;this.hits=0;this.attackCooldown=0;this.attackFlash=0;this.cameraShake=0;
+  this.z=CONFIG.startingZ;this.offset=-3.8;this.speed=0;this.elapsed=0;this.score=0;this.scoreBreakdown={distance:0,coins:0,combat:0,checkpoints:0,nearMiss:0,hazards:0,bonuses:0};this.coins=0;this.combo=0;this.nitro=0;this.nitroCoinProgress=0;this.nitroCharges=0;this.boosting=false;this.boostKeyWasDown=false;this.boostSeconds=0;this.hits=0;this.attackCooldown=0;this.attackFlash=0;this.cameraShake=0;
   this.timeRemaining=null;
   this.lean=0;this.lateralSpeed=0;this.damage=0;this.crashes=0;this.edgeHitCooldown=0;this.lastHit=-10;this.nextGate=CONFIG.checkpointEvery;
   this.rank=1+this.traffic.filter(t=>t.rival&&t.direction>0).length;
   this.running=false;this.paused=true;this.finished=false;this.ending=false;this.finishSuccess=false;this.finishTimer=0;this.gas=false;this.brake=false;this.countdown=0;this.countdownBeat=0;
   const rng=seededRandom(8892);
   for(let i=0;i<this.traffic.length;i++){const t=this.traffic[i];t.z=260+i*185+rng()*68;t.direction=i%3===0?-1:1;t.lane=t.direction<0?ONCOMING_LANES[i%ONCOMING_LANES.length]:RACE_LANES[i%RACE_LANES.length];t.desiredLane=t.lane;t.speed=t.baseSpeed;t.hitUntil=0;t.nearMissAt=-10;}
-  this.pickups.forEach(x=>{x.taken=false;x.mesh.setEnabled(true);});this.obstacles.forEach(x=>{x.hit=false;x.mesh.setEnabled(true);});
+  this.pickups.forEach(x=>{x.taken=false;x.mesh.setEnabled(true);});this.obstacles.forEach(x=>{x.hit=false;x.passed=false;x.mesh.setEnabled(true);});
   this.place(0);this.ui.update(this);this.audio?.setActive(false);
  }
  async start(){
@@ -92,8 +92,12 @@ export class MotolineGame {
   this.elapsed+=dt;
   if(this.timeRemaining!==null)this.timeRemaining-=dt;
   this.gas=this.input.isDown('gas');this.brake=this.input.isDown('brake');
-  this.boosting=this.input.isDown('boost')&&this.nitro>0&&this.speed>18;
-   this.nitro=clamp(this.nitro+(this.boosting?-31:7)*dt,0,100);if(this.boosting)this.boostSeconds+=dt;
+  const boostHeld=this.input.isDown('boost');
+  if(boostHeld&&!this.boostKeyWasDown&&this.nitro<=0&&this.nitroCharges>0&&this.speed>18){this.nitroCharges--;this.nitro=100;this.ui.toast('NITRO ENGAGED');}
+  this.boostKeyWasDown=boostHeld;
+  this.boosting=boostHeld&&this.nitro>0&&this.speed>18;
+  if(this.boosting)this.nitro=clamp(this.nitro-(100/CONFIG.nitroDuration)*dt,0,100);
+  if(this.boosting)this.boostSeconds+=dt;
   this.attackCooldown=Math.max(0,this.attackCooldown-dt);this.attackFlash=Math.max(0,this.attackFlash-dt);this.cameraShake=Math.max(0,this.cameraShake-dt*1.8);if(this.boosting)this.cameraShake=Math.max(this.cameraShake,.035);
   const steer=this.input.steer?this.input.steer():(this.input.isDown('right')?1:0)-(this.input.isDown('left')?1:0);
   const ratio=this.speed/CONFIG.maxSpeed;
@@ -116,8 +120,8 @@ export class MotolineGame {
   this.z+=this.speed*dt;
    if(this.input.isDown('attack')&&this.attackCooldown<=0){this.attackCooldown=.8;for(const t of this.traffic){if(!t.rival||Math.abs(t.z-this.z)>8||Math.abs(t.lane-this.offset)>3)continue;t.speed=Math.max(10,t.speed-18);t.hitUntil=this.elapsed+.65;this.addPoints(350,'combat');this.combo=Math.min(8,this.combo+1.4);this.attackFlash=.22;this.cameraShake=Math.max(this.cameraShake,.12);this.audio.impact();this.effects?.hit();break;}}
    this.addPoints(Math.max(0,this.speed*dt*(this.boosting?3.2:1.8)),'distance');this.combo=this.gas?Math.min(8,this.combo+dt*(this.boosting?1.1:.5)):Math.max(0,this.combo-dt);
-   for(const item of this.pickups){if(!item.taken&&Math.abs(item.z-this.z)<3&&Math.abs(item.lane-this.offset)<1.8){item.taken=true;item.mesh.setEnabled(false);this.coins++;const points=40+Math.floor(this.combo)*12;this.addPoints(points,'coins');this.ui.toast(`+${points}`);this.audio.coin?.();}}
-  for(const item of this.obstacles){if(!item.hit&&Math.abs(item.z-this.z)<2.7&&Math.abs(item.lane-this.offset)<1.6){item.hit=true;this.crashes++;this.damage=clamp(this.damage+IMPACT_DAMAGE,0,100);this.speed*=.58;this.lateralSpeed+=Math.sign(this.offset-item.lane||1)*7;this.score=Math.max(0,this.score-120);this.audio.impact();this.effects?.hit();}}
+  for(const item of this.pickups){if(!item.taken&&Math.abs(item.z-this.z)<3&&Math.abs(item.lane-this.offset)<1.8){item.taken=true;item.mesh.setEnabled(false);this.coins++;this.nitroCoinProgress++;const points=CONFIG.coinBasePoints+Math.floor(this.combo)*12;this.addPoints(points,'coins');this.ui.reward(`+${points}`);if(this.nitroCoinProgress>=CONFIG.nitroCoinCost){this.nitroCoinProgress-=CONFIG.nitroCoinCost;this.nitroCharges++;this.ui.toast(`NITRO READY  x${this.nitroCharges}`);}this.audio.coin?.();}}
+  for(const item of this.obstacles){if(!item.hit&&Math.abs(item.z-this.z)<2.7&&Math.abs(item.lane-this.offset)<1.6){item.hit=true;this.crashes++;this.damage=clamp(this.damage+IMPACT_DAMAGE,0,100);this.speed*=.58;this.lateralSpeed+=Math.sign(this.offset-item.lane||1)*7;this.score=Math.max(0,this.score-120);this.ui.toast('ROADBLOCK HIT  -120');this.audio.impact();this.effects?.hit();}if(!item.passed&&this.z>item.z+3){item.passed=true;if(!item.hit&&Math.abs(item.lane-this.offset)<3.8){this.addPoints(100,'hazards');this.combo=Math.min(8,this.combo+.35);this.ui.reward('HAZARD CLEAN  +100');}}}
    for(const item of this.pickups){if(!item.taken){item.mesh.rotation.y+=dt*3.4;item.mesh.position.y=pose(item.z,item.lane).y+1.12+Math.sin(this.elapsed*3+item.z)*.09;}}
    for(const t of this.traffic){
    if(t.direction>0){
