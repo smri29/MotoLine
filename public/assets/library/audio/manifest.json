@@ -1,0 +1,194 @@
+[
+  {
+    "name": "engine_idle",
+    "wav": "sfx/engine_idle.wav",
+    "ogg": "sfx/engine_idle.ogg",
+    "duration": 4.0,
+    "loop": true,
+    "channels": 1
+  },
+  {
+    "name": "engine_low_rpm",
+    "wav": "sfx/engine_low_rpm.wav",
+    "ogg": "sfx/engine_low_rpm.ogg",
+    "duration": 4.0,
+    "loop": true,
+    "channels": 1
+  },
+  {
+    "name": "engine_mid_rpm",
+    "wav": "sfx/engine_mid_rpm.wav",
+    "ogg": "sfx/engine_mid_rpm.ogg",
+    "duration": 4.0,
+    "loop": true,
+    "channels": 1
+  },
+  {
+    "name": "engine_high_rpm",
+    "wav": "sfx/engine_high_rpm.wav",
+    "ogg": "sfx/engine_high_rpm.ogg",
+    "duration": 4.0,
+    "loop": true,
+    "channels": 1
+  },
+  {
+    "name": "engine_cruiser_idle",
+    "wav": "sfx/engine_cruiser_idle.wav",
+    "ogg": "sfx/engine_cruiser_idle.ogg",
+    "duration": 4.0,
+    "loop": true,
+    "channels": 1
+  },
+  {
+    "name": "engine_rev",
+    "wav": "sfx/engine_rev.wav",
+    "ogg": "sfx/engine_rev.ogg",
+    "duration": 3.0,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "gear_shift",
+    "wav": "sfx/gear_shift.wav",
+    "ogg": "sfx/gear_shift.ogg",
+    "duration": 0.35,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "wind_rush",
+    "wav": "sfx/wind_rush.wav",
+    "ogg": "sfx/wind_rush.ogg",
+    "duration": 6.0,
+    "loop": true,
+    "channels": 1
+  },
+  {
+    "name": "rain_ambience",
+    "wav": "sfx/rain_ambience.wav",
+    "ogg": "sfx/rain_ambience.ogg",
+    "duration": 6.0,
+    "loop": true,
+    "channels": 1
+  },
+  {
+    "name": "road_tire_roll",
+    "wav": "sfx/road_tire_roll.wav",
+    "ogg": "sfx/road_tire_roll.ogg",
+    "duration": 6.0,
+    "loop": true,
+    "channels": 1
+  },
+  {
+    "name": "tire_skid",
+    "wav": "sfx/tire_skid.wav",
+    "ogg": "sfx/tire_skid.ogg",
+    "duration": 1.25,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "collision_impact",
+    "wav": "sfx/collision_impact.wav",
+    "ogg": "sfx/collision_impact.ogg",
+    "duration": 0.8,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "combat_hit",
+    "wav": "sfx/combat_hit.wav",
+    "ogg": "sfx/combat_hit.ogg",
+    "duration": 0.45,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "metal_scrape",
+    "wav": "sfx/metal_scrape.wav",
+    "ogg": "sfx/metal_scrape.ogg",
+    "duration": 1.5,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "police_siren",
+    "wav": "sfx/police_siren.wav",
+    "ogg": "sfx/police_siren.ogg",
+    "duration": 3.0,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "ui_hover",
+    "wav": "sfx/ui_hover.wav",
+    "ogg": "sfx/ui_hover.ogg",
+    "duration": 0.075,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "ui_confirm",
+    "wav": "sfx/ui_confirm.wav",
+    "ogg": "sfx/ui_confirm.ogg",
+    "duration": 0.18,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "ui_error",
+    "wav": "sfx/ui_error.wav",
+    "ogg": "sfx/ui_error.ogg",
+    "duration": 0.22,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "countdown_tick",
+    "wav": "sfx/countdown_tick.wav",
+    "ogg": "sfx/countdown_tick.ogg",
+    "duration": 0.22,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "race_go",
+    "wav": "sfx/race_go.wav",
+    "ogg": "sfx/race_go.ogg",
+    "duration": 0.48,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "checkpoint",
+    "wav": "sfx/checkpoint.wav",
+    "ogg": "sfx/checkpoint.ogg",
+    "duration": 0.42,
+    "loop": false,
+    "channels": 1
+  },
+  {
+    "name": "redline_rush",
+    "wav": "music/redline_rush.wav",
+    "ogg": "music/redline_rush.ogg",
+    "duration": 25.6,
+    "loop": true,
+    "channels": 2
+  },
+  {
+    "name": "neon_pursuit",
+    "wav": "music/neon_pursuit.wav",
+    "ogg": "music/neon_pursuit.ogg",
+    "duration": 29.091,
+    "loop": true,
+    "channels": 2
+  },
+  {
+    "name": "garage_afterhours",
+    "wav": "music/garage_afterhours.wav",
+    "ogg": "music/garage_afterhours.ogg",
+    "duration": 35.556,
+    "loop": true,
+    "channels": 2
+  }
+]

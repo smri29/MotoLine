@@ -1,0 +1,20 @@
+{
+  "name": "Motoline Asset Library",
+  "version": "1.0",
+  "folders": {
+    "environment/trees": "Stylized tree cutouts for future billboard and scenery dressing",
+    "environment/foliage": "Grass, shrubs, flowers and vegetation cutouts",
+    "environment/rocks": "Rock and cliff cutouts for roadside dressing",
+    "environment/sky": "Sky, sun, moon and sunset presentation art",
+    "environment/weather": "Rain, mist and atmospheric overlays",
+    "garage/motorcycles": "Selectable motorcycle garage art",
+    "garage/riders": "Selectable rider kit previews",
+    "audio/music": "Loopable race music",
+    "audio/sfx": "Race, engine, impact, weather and interface sounds"
+  },
+  "runtime": {
+    "music": "/assets/library/audio/music/redline_rush.ogg",
+    "rainAmbience": "/assets/library/audio/sfx/rain_ambience.ogg",
+    "garageHero": "/assets/library/garage/motorcycles/viper-r7-yellow-hd.png"
+  }
+}

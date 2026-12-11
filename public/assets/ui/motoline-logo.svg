@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="178" viewBox="0 0 750 178">
+<defs><filter id="shadow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<path d="M13 25h74l-8 12H5z M20 42h46l-7 9H15z M17 58h38l-5 9H13z" fill="#f6f7f8" opacity=".84"/>
+<path d="M14 12h42v13H14z M55 25h30v12H55z M5 38h31v12H5z M33 50h31v13H33z" fill="#f8f8f8"/>
+<g transform="skewX(-10)">
+<text x="103" y="126" font-family="Impact,Arial Black,sans-serif" font-weight="1000" font-style="italic" font-size="125" letter-spacing="-7" fill="#000" opacity=".48" filter="url(#shadow)">MOTO</text>
+<text x="101" y="122" font-family="Impact,Arial Black,sans-serif" font-weight="1000" font-style="italic" font-size="125" letter-spacing="-7" fill="#f8fcff" stroke="#101119" stroke-width="2" paint-order="stroke">MOTO</text>
+<text x="356" y="124" font-family="Impact,Arial Black,sans-serif" font-weight="1000" font-style="italic" font-size="125" letter-spacing="-8" fill="#fd272c" stroke="#17070e" stroke-width="3" paint-order="stroke">LINE</text>
+</g>
+<path d="M700 63l48-9-34 17 35 3-59 9z M685 90l53 1-39 13 30 6-70 10z M679 120l39 5-68 14 42-2-31 14z" fill="#ef252a" />
+<path d="M98 136h558l-57 10H81z" fill="#050a12"/>
+</svg>

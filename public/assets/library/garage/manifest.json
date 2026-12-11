@@ -1,0 +1,137 @@
+[
+  {
+    "file": "motorcycles/viper-r7-yellow-hd.png",
+    "type": "HD motorcycle cutout",
+    "use": "Garage hero image / fixed angle sprite",
+    "size": [
+      1536,
+      1024
+    ]
+  },
+  {
+    "file": "motorcycles/falcon-red-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Garage thumbnail only; background retained",
+    "size": [
+      157,
+      111
+    ]
+  },
+  {
+    "file": "motorcycles/cobra-blue-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Garage thumbnail only; background retained",
+    "size": [
+      125,
+      111
+    ]
+  },
+  {
+    "file": "motorcycles/venom-green-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Garage thumbnail only; background retained",
+    "size": [
+      120,
+      111
+    ]
+  },
+  {
+    "file": "motorcycles/viper-yellow-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Garage thumbnail only; background retained",
+    "size": [
+      122,
+      111
+    ]
+  },
+  {
+    "file": "motorcycles/blaze-orange-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Garage thumbnail only; background retained",
+    "size": [
+      118,
+      111
+    ]
+  },
+  {
+    "file": "motorcycles/iron-cruiser-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Garage thumbnail only; background retained",
+    "size": [
+      171,
+      111
+    ]
+  },
+  {
+    "file": "riders/red-racing-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Rider selection portrait only; background retained",
+    "size": [
+      92,
+      111
+    ]
+  },
+  {
+    "file": "riders/blue-racing-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Rider selection portrait only; background retained",
+    "size": [
+      79,
+      111
+    ]
+  },
+  {
+    "file": "riders/green-racing-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Rider selection portrait only; background retained",
+    "size": [
+      80,
+      111
+    ]
+  },
+  {
+    "file": "riders/yellow-racing-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Rider selection portrait only; background retained",
+    "size": [
+      82,
+      111
+    ]
+  },
+  {
+    "file": "riders/silver-racing-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Rider selection portrait only; background retained",
+    "size": [
+      78,
+      111
+    ]
+  },
+  {
+    "file": "riders/black-racing-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Rider selection portrait only; background retained",
+    "size": [
+      89,
+      111
+    ]
+  },
+  {
+    "file": "riders/street-leather-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Rider selection portrait only; background retained",
+    "size": [
+      87,
+      111
+    ]
+  },
+  {
+    "file": "riders/bash-hoodie-preview.png",
+    "type": "cropped prior concept art",
+    "use": "Rider selection portrait only; background retained",
+    "size": [
+      99,
+      111
+    ]
+  }
+]

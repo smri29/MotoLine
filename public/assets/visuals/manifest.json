@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "note": "2D illustrations / gameplay concept art, not 3D meshes",
+  "scenes": [
+    {
+      "id": "coastal-storm",
+      "title": "Storm Coast",
+      "file": "/assets/visuals/coastal-storm.webp",
+      "thumbnail": "/assets/visuals/thumbs/coastal-storm.webp",
+      "category": "CONCEPT ART",
+      "playable": false
+    },
+    {
+      "id": "forest-combat",
+      "title": "Forest Brawl",
+      "file": "/assets/visuals/forest-combat.webp",
+      "thumbnail": "/assets/visuals/thumbs/forest-combat.webp",
+      "category": "CONCEPT ART",
+      "playable": false
+    },
+    {
+      "id": "alpine-race",
+      "title": "Alpine Rush",
+      "file": "/assets/visuals/alpine-race.webp",
+      "thumbnail": "/assets/visuals/thumbs/alpine-race.webp",
+      "category": "CONCEPT ART",
+      "playable": true
+    },
+    {
+      "id": "alpine-rivals",
+      "title": "Alpine Rivals",
+      "file": "/assets/visuals/alpine-rivals.webp",
+      "thumbnail": "/assets/visuals/thumbs/alpine-rivals.webp",
+      "category": "CONCEPT ART",
+      "playable": false
+    },
+    {
+      "id": "desert-canyon",
+      "title": "Canyon Heat",
+      "file": "/assets/visuals/desert-canyon.webp",
+      "thumbnail": "/assets/visuals/thumbs/desert-canyon.webp",
+      "category": "CONCEPT ART",
+      "playable": false
+    },
+    {
+      "id": "neon-city",
+      "title": "Neon Downpour",
+      "file": "/assets/visuals/neon-city.webp",
+      "thumbnail": "/assets/visuals/thumbs/neon-city.webp",
+      "category": "CONCEPT ART",
+      "playable": false
+    },
+    {
+      "id": "police-pursuit",
+      "title": "Police Pursuit",
+      "file": "/assets/visuals/police-pursuit.webp",
+      "thumbnail": "/assets/visuals/thumbs/police-pursuit.webp",
+      "category": "CONCEPT ART",
+      "playable": false
+    }
+  ]
+}
