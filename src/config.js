@@ -23,8 +23,8 @@ export const CONFIG = Object.freeze({
     Object.freeze({key:'alpineGate',label:'ALPINE GATE',start:32,end:1120,theme:'alpine',traffic:.92,hazards:'roadblock',curve:.92,music:'low'}),
     Object.freeze({key:'pineDescent',label:'PINE DESCENT',start:1120,end:2240,theme:'alpine',traffic:1.08,hazards:'cones',curve:1.14,music:'mid'}),
     Object.freeze({key:'nightPass',label:'NIGHT PASS',start:2240,end:3360,theme:'night',traffic:1.18,hazards:'oil',curve:1.28,music:'high'}),
-    Object.freeze({key:'rivalRidge',label:'RIVAL RIDGE',start:3360,end:4480,theme:'night',traffic:1.25,hazards:'debris',curve:1.2,music:'high'}),
-    Object.freeze({key:'finalRun',label:'FINAL RUN',start:4480,end:5578,theme:'morning',traffic:.96,hazards:'roadblock',curve:.86,music:'mid'}),
+    Object.freeze({key:'rivalRidge',label:'RIVAL RIDGE',start:3360,end:4480,theme:'storm',traffic:1.25,hazards:'debris',curve:1.2,music:'high',wetness:1}),
+    Object.freeze({key:'finalRun',label:'FINAL RUN',start:4480,end:5578,theme:'morning',chapter:'canyon',traffic:.96,hazards:'roadblock',curve:.86,music:'mid',wetness:0}),
   ]),
   bikeArchetypes: Object.freeze({
     balanced:Object.freeze({label:'FALCON',subtitle:'Balanced all-rounder',paint:'#e33f45',accel:25.5,topSpeed:80,handling:3.8,brake:49,nitroDuration:3.4,weight:1,grip:1,cornering:1,shoulderGrip:.76,steeringStability:.82,suspension:.74,recovery:.72,nitroSteering:.84}),

@@ -163,12 +163,33 @@ function signs(scene,mats){
  const banner=MeshBuilder.CreatePlane('finish banner face',{width:10.5,height:1.65,sideOrientation:Mesh.DOUBLESIDE},scene);banner.parent=node;banner.position.set(0,7.15,-.58);banner.material=finishText;
 }
 function createThemeDressing(scene,mats){
- const roots={alpine:new TransformNode('theme dressing alpine',scene),night:new TransformNode('theme dressing night',scene),morning:new TransformNode('theme dressing morning',scene)};Object.values(roots).forEach(root=>root.setEnabled(false));
+ const roots={alpine:new TransformNode('theme dressing alpine',scene),night:new TransformNode('theme dressing night',scene),morning:new TransformNode('theme dressing morning',scene),storm:new TransformNode('theme dressing storm',scene),canyon:new TransformNode('theme dressing canyon',scene)};Object.values(roots).forEach(root=>root.setEnabled(false));
  const alpineLight=unlit(scene,'alpine roadside light','#47dff0'),nightLight=unlit(scene,'night roadside light','#9bb7ff'),morningLight=unlit(scene,'morning roadside light','#ffd47a');
  for(let z=80;z<1860;z+=170){const p=pose(z,0),lamp=new TransformNode(`alpine roadside light ${z}`,scene);lamp.parent=roots.alpine;lamp.position.set(p.x,p.y,p.z);lamp.rotation.y=p.a;for(const x of [-10.8,10.8]){box(scene,'alpine light pole',lamp,mats.post,.08,4.3,.08,x,2.15,0);box(scene,'alpine light',lamp,alpineLight,.35,.08,.35,x,4.3,0);}}
  for(let z=1860;z<3730;z+=150){const p=pose(z,0),lamp=new TransformNode(`night roadside light ${z}`,scene);lamp.parent=roots.night;lamp.position.set(p.x,p.y,p.z);lamp.rotation.y=p.a;for(const x of [-10.8,10.8]){box(scene,'night light pole',lamp,mats.post,.1,4.8,.1,x,2.4,0);box(scene,'night light',lamp,nightLight,.42,.1,.42,x,4.8,0);}}
  for(let z=3730;z<CONFIG.raceLength;z+=165){const p=pose(z,0),lamp=new TransformNode(`morning roadside light ${z}`,scene);lamp.parent=roots.morning;lamp.position.set(p.x,p.y,p.z);lamp.rotation.y=p.a;for(const x of [-10.8,10.8]){box(scene,'morning light pole',lamp,mats.post,.08,4.1,.08,x,2.05,0);box(scene,'morning light',lamp,morningLight,.38,.08,.38,x,4.1,0);}}
- return {setTheme(key){for(const [name,root] of Object.entries(roots))root.setEnabled(name===key);}};
+ const snow=pbr(scene,'fresh snow','#e9f3ee',.88,.03),snowShadow=pbr(scene,'snow blue shadow','#aabfc4',.92,.02);
+ for(let z=90;z<CONFIG.raceLength;z+=420){for(const side of [-1,1]){const p=pose(z,side*67),peak=MeshBuilder.CreateCylinder(`alpine snow peak ${side} ${z}`,{diameterTop:0,diameterBottom:26,height:24,tessellation:5},scene);peak.parent=roots.alpine;peak.position.set(p.x,p.y+12,p.z);peak.material=side<0?snow:snowShadow;peak.rotation.y=(z%360)*.01;}}
+ const reflective=unlit(scene,'night reflective marker','#a7d6ff');
+ for(let z=1960;z<3700;z+=210){const p=pose(z,-10.2),marker=box(scene,`night reflective sign ${z}`,roots.night,reflective,.08,.42,.12,0,1.15,0);marker.position.set(p.x,p.y+1.15,p.z);marker.rotation.y=p.a;}
+ const haze=new StandardMaterial('morning valley haze',scene);haze.diffuseColor=new Color3(.82,.9,.84);haze.alpha=.12;haze.transparencyMode=1;haze.backFaceCulling=false;
+ for(let z=3860;z<CONFIG.raceLength;z+=180){const p=pose(z,32),mist=MeshBuilder.CreatePlane(`morning valley haze ${z}`,{width:32,height:9,sideOrientation:Mesh.DOUBLESIDE},scene);mist.parent=roots.morning;mist.position.set(p.x,p.y+5,p.z);mist.rotation.y=p.a;mist.material=haze;}
+ const rainMat=new StandardMaterial('storm rain streaks',scene);rainMat.diffuseColor=new Color3(.42,.68,.82);rainMat.alpha=.28;rainMat.transparencyMode=1;rainMat.backFaceCulling=false;
+ for(let z=2260;z<4450;z+=28){for(let side of [-1,1]){const p=pose(z,side*(12+(z%5)*2)),drop=MeshBuilder.CreateBox(`storm rain ${side} ${z}`,{width:.025,height:2.2,depth:.025},scene);drop.parent=roots.storm;drop.position.set(p.x,p.y+7+(z%3),p.z);drop.rotation.z=.12;drop.material=rainMat;}}
+ const canyonRock=pbr(scene,'canyon sandstone','#8a563d',1,.08),canyonShadow=pbr(scene,'canyon shadow','#4b3028',1,.02);
+ for(let z=4530;z<CONFIG.raceLength+80;z+=95){for(const side of [-1,1]){const p=pose(z,side*(18+(z%4)*2)),rock=MeshBuilder.CreateIcoSphere(`canyon rock wall ${side} ${z}`,{radius:1,subdivisions:1},scene);rock.parent=roots.canyon;rock.position.set(p.x,p.y+6,p.z);rock.scaling.set(7+(z%3),9+(z%4),5+(z%2));rock.material=side<0?canyonRock:canyonShadow;}}
+ return {setTheme(key,sectorKey=''){for(const [name,root] of Object.entries(roots))root.setEnabled(name===key||(name==='canyon'&&sectorKey==='finalRun'));}};
+}
+function enableSceneryCulling(scene){
+ const words=['tree','conifer foliage','boulder','granite','snow peak','canyon rock','storm rain','valley haze','reflective sign'];
+ const candidates=scene.meshes.filter(mesh=>words.some(word=>mesh.name.toLowerCase().includes(word)));
+ let clock=0;
+ scene.onBeforeRenderObservable.add(()=>{
+  clock+=scene.getEngine().getDeltaTime();if(clock<220)return;clock=0;
+  const camera=scene.activeCamera;if(!camera)return;
+  for(const mesh of candidates){const z=mesh.getAbsolutePosition().z,visible=Math.abs(z-camera.position.z)<540;mesh.setEnabled(visible);}
+ });
+ return candidates.length;
 }
 export function createScenery(scene,mats){
  roadsideInfrastructure(scene,mats);
@@ -176,7 +197,8 @@ export function createScenery(scene,mats){
  distantRidges(scene,ridgeMaterials);
  makeAssetBillboards(scene);
  signs(scene,mats);
- return {themes:createThemeDressing(scene,mats)};
+ const themes=createThemeDressing(scene,mats);enableSceneryCulling(scene);
+ return {themes};
 }
 export function createSky(scene){
  Effect.ShadersStore.motolineSkyVertexShader=`precision highp float; attribute vec3 position; uniform mat4 worldViewProjection; varying vec3 vDirection; void main(void){vDirection=normalize(position);gl_Position=worldViewProjection*vec4(position,1.0);}`;

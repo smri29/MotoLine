@@ -97,7 +97,7 @@ export class MotolineGame {
   this.rank=1+this.traffic.filter(t=>t.rival&&t.direction>0).length;this.checkpointStartRank=this.rank;
   this.running=false;this.paused=true;this.finished=false;this.ending=false;this.finishSuccess=false;this.finishTimer=0;this.gas=false;this.brake=false;this.countdown=0;this.countdownBeat=0;
   const rng=seededRandom(8892);
-  for(let i=0;i<this.traffic.length;i++){const t=this.traffic[i];t.z=260+i*185+rng()*68;t.direction=i%3===0?-1:1;t.lane=t.direction<0?ONCOMING_LANES[i%ONCOMING_LANES.length]:RACE_LANES[i%RACE_LANES.length];t.desiredLane=t.lane;t.speed=t.baseSpeed;t.hitUntil=0;t.nearMissAt=-10;t.laneTimer=0;t.mistakeUntil=0;t.attackCooldown=0;t.aiBoostUntil=0;t.emergencyBrakeUntil=0;t.lastPlayerPass=-10;t.passedPlayer=false;t.slipstreamAt=-10;}
+  for(let i=0;i<this.traffic.length;i++){const t=this.traffic[i];t.z=260+i*185+rng()*68;t.direction=i%3===0?-1:1;t.lane=t.direction<0?ONCOMING_LANES[i%ONCOMING_LANES.length]:RACE_LANES[i%RACE_LANES.length];t.desiredLane=t.lane;t.speed=t.baseSpeed;t.hitUntil=0;t.nearMissAt=-10;t.laneTimer=0;t.mistakeUntil=0;t.attackCooldown=0;t.aiBoostUntil=0;t.emergencyBrakeUntil=0;t.lastPlayerPass=-10;t.passedPlayer=false;t.slipstreamAt=-10;t.sirenAt=-10;}
   this.pickups.forEach(x=>{x.taken=false;x.mesh.setEnabled(true);});this.obstacles.forEach(x=>{x.hit=false;x.passed=false;x.mesh.setEnabled(true);x.lane=x.baseLane;x.motionPhase=0;});
   this.audio?.setSectorIntensity?.(this.sector.music);this.place(0);this.ui.update(this);this.audio?.setActive(false);
  }
@@ -121,6 +121,10 @@ export class MotolineGame {
  }
  debugGrantCoins(count=CONFIG.nitroCoinCost){for(let i=0;i<count;i++){this.coins++;this.nitroCoinProgress++;if(this.nitroCoinProgress>=CONFIG.nitroCoinCost){this.nitroCoinProgress-=CONFIG.nitroCoinCost;this.nitroCharges++;this.nitroChargesEarned++;}}this.updateMissionState();this.ui.update(this);}
  debugStart(){this.running=true;this.paused=false;this.countdown=0;this.audio.setState?.('racing');this.ui.hideOverlay();this.ui.update(this);}
+ debugStartAtCheckpoint(index=1){this.debugStart();const gate=clamp(Math.floor(index),1,6)*CONFIG.checkpointEvery;this.z=gate-2;this.nextGate=gate;this.place(0);this.ui.update(this);}
+ debugForceObstacle(kind='roadblock'){const item=this.obstacles.find(obstacle=>obstacle.kind===kind)||this.obstacles[0];item.z=this.z+2.2;item.lane=this.offset;item.baseLane=this.offset;item.hit=false;item.passed=false;item.mesh.setEnabled(true);return item.kind;}
+ debugSetDamage(value=100){this.damage=clamp(Number(value)||0,0,100);this.ui.update(this);}
+ debugForceFinish(){this.debugStart();this.z=CONFIG.raceLength-20;this.nextGate=CONFIG.raceLength+1;this.update(.016);}
  async start(){
   try{await this.audio.unlock();}catch(e){console.warn('Audio unavailable:',e.message);}
   this.running=true;this.paused=false;this.countdown=3.2;this.countdownBeat=4;this.ui.hideOverlay();this.audio.setActive(true);this.audio.setState?.('countdown');this.audio.playSfx?.('countdown_tick',.42);this.ui.toast('3');
@@ -200,13 +204,13 @@ export class MotolineGame {
    if(this.airborneTime>0){this.airborneTime=Math.max(0,this.airborneTime-dt);this.verticalVelocity=Math.max(0,this.verticalVelocity-18*dt);this.suspensionCompression=clamp(this.suspensionCompression+dt*.9,0,1);if(this.airborneTime===0){this.speed*=.985+.015*this.bikeSpec.recovery;this.lateralSpeed*=.78+.18*this.bikeSpec.recovery;this.ui.toast('LANDING  /  RECOVERED');}}
    this.suspensionCompression=lerp(this.suspensionCompression,0,Math.min(1,dt*(3.5+this.bikeSpec.suspension*3)));this.lastTrackSlope=slope;
   this.z+=this.speed*dt;
-   if(this.input.isDown('attack')&&this.attackCooldown<=0){this.attackCooldown=.8;for(const t of this.traffic){if(!t.rival||Math.abs(t.z-this.z)>8||Math.abs(t.lane-this.offset)>3)continue;t.speed=Math.max(10,t.speed-18);t.hitUntil=this.elapsed+.65;this.addPoints(350,'combat');this.combo=Math.min(8,this.combo+1.4);this.attackFlash=.22;this.cameraShake=Math.max(this.cameraShake,.12);this.audio.impact();this.effects?.hit();break;}}
+   if(this.input.isDown('attack')&&this.attackCooldown<=0){this.attackCooldown=.8;for(const t of this.traffic){if(!t.rival||Math.abs(t.z-this.z)>8||Math.abs(t.lane-this.offset)>3)continue;t.speed=Math.max(10,t.speed-18);t.hitUntil=this.elapsed+.65;this.addPoints(350,'combat');this.combo=Math.min(8,this.combo+1.4);this.attackFlash=.22;this.cameraShake=Math.max(this.cameraShake,.12);this.audio.combat?.();this.effects?.hit();break;}}
    this.addPoints(Math.max(0,this.speed*dt*(this.boosting?3.2:1.8)),'distance');this.combo=this.gas?Math.min(8,this.combo+dt*(this.boosting?1.1:.5)):Math.max(0,this.combo-dt);this.bestCombo=Math.max(this.bestCombo,this.combo);
   for(const item of this.pickups){if(!item.taken&&Math.abs(item.z-this.z)<3&&Math.abs(item.lane-this.offset)<1.8){item.taken=true;item.mesh.setEnabled(false);this.coins++;this.nitroCoinProgress++;const points=CONFIG.coinBasePoints+Math.floor(this.combo)*12;this.addPoints(points,'coins',false);this.ui.reward(`+${points}`);if(this.nitroCoinProgress>=CONFIG.nitroCoinCost){this.nitroCoinProgress-=CONFIG.nitroCoinCost;this.nitroCharges++;this.nitroChargesEarned++;this.ui.toast(`NITRO READY  x${this.nitroCharges}`);}this.audio.coin?.();}}
   for(const item of this.obstacles){
    if(item.kind==='movingBarrier'){item.motionPhase+=dt;item.lane=item.baseLane+Math.sin(this.elapsed*1.65+item.z*.01)*2.25;const barrierPose=pose(item.z,item.lane);item.mesh.position.set(barrierPose.x,barrierPose.y,barrierPose.z);item.mesh.rotation.y=barrierPose.a;}
    const distance=Math.abs(item.z-this.z),laneDistance=Math.abs(item.lane-this.offset);
-   if(!item.hit&&distance<2.7&&laneDistance<item.radius){item.hit=true;this.crashes++;this.damage=clamp(this.damage+item.damage,0,100);this.speed*=item.speedLoss;this.lateralSpeed+=item.kind==='oil'?Math.sign(this.offset-item.lane||1)*13:item.kind==='branch'?Math.sign(this.offset-item.lane||1)*18:item.kind==='gravel'?Math.sign(this.offset-item.lane||1)*4:Math.sign(this.offset-item.lane||1)*7;const penalty=item.kind==='gravel'?45:item.kind==='oil'?70:item.kind==='branch'?95:item.kind==='movingBarrier'?180:item.kind==='policeBlock'?240:120;this.score=Math.max(0,this.score-penalty);this.ui.toast(`${item.kind.toUpperCase()} HIT  -${penalty}`);this.audio.impact();this.effects?.hit();}
+   if(!item.hit&&distance<2.7&&laneDistance<item.radius){item.hit=true;this.crashes++;this.damage=clamp(this.damage+item.damage,0,100);this.speed*=item.speedLoss;this.lateralSpeed+=item.kind==='oil'?Math.sign(this.offset-item.lane||1)*13:item.kind==='branch'?Math.sign(this.offset-item.lane||1)*18:item.kind==='gravel'?Math.sign(this.offset-item.lane||1)*4:Math.sign(this.offset-item.lane||1)*7;const penalty=item.kind==='gravel'?45:item.kind==='oil'?70:item.kind==='branch'?95:item.kind==='movingBarrier'?180:item.kind==='policeBlock'?240:120;this.score=Math.max(0,this.score-penalty);this.ui.toast(`${item.kind.toUpperCase()} HIT  -${penalty}`);this.audio.impact(item.kind);this.effects?.hit();}
    if(!item.passed&&this.z>item.z+3){item.passed=true;if(!item.hit&&Math.abs(item.lane-this.offset)<3.8){this.cleanHazards++;const reward=item.kind==='roadblock'?100:item.kind==='oil'?140:item.kind==='branch'?125:item.kind==='gravel'?110:item.kind==='cones'?120:item.kind==='movingBarrier'?190:item.kind==='policeBlock'?220:160;this.addPoints(reward,'hazards',false);this.combo=Math.min(8,this.combo+.35);this.ui.reward(`CLEAN ${item.kind.toUpperCase()}  +${reward}`);}}
   }
    for(const item of this.pickups){if(!item.taken){item.mesh.rotation.y+=dt*3.4;item.mesh.position.y=pose(item.z,item.lane).y+1.12+Math.sin(this.elapsed*3+item.z)*.09;}}
@@ -254,6 +258,7 @@ export class MotolineGame {
     }
     if(t.direction<0&&t.z<this.z-120)t.z=Math.min(CONFIG.raceLength-40,this.z+620+(Math.abs(t.seed)%1)*260);
    const lane=t.lane+(t.direction>0?Math.sin(t.z*.007+t.seed)*.18:Math.sin(t.z*.005+t.seed)*.12);
+   if(t.trafficType==='police'&&Math.abs(t.z-this.z)<34&&this.elapsed-t.sirenAt>4){t.sirenAt=this.elapsed;this.audio.police?.();}
    const collision=Math.abs(t.z-this.z)<(t.rival?2.45:3.55)&&Math.abs(lane-this.offset)<(t.rival?1.30:2.08);
    const sameLane=Math.abs(lane-this.offset)<1.55;
    if(t.direction>0&&t.z>this.z&&t.z-this.z<17&&t.z-this.z>4&&sameLane&&this.speed>28){if(this.elapsed-t.slipstreamAt>2.8){t.slipstreamAt=this.elapsed;this.trafficEvents.slipstream++;this.addPoints(70,'traffic',false);this.combo=Math.min(8,this.combo+.25);this.ui.toast('SLIPSTREAM  +70');}this.speed=Math.min(this.bikeSpec.topSpeed+(this.boosting?9:0),this.speed+dt*1.8);}

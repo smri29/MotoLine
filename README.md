@@ -325,6 +325,43 @@ when a hazard or traffic pack blocks their line. The race now surfaces near miss
 slipstream, overtake, blocked lane and emergency brake events through scoring and
 short in-world notifications.
 
+## Priority 3 visual quality and performance
+
+Environment chapters now change world geometry as well as color grading:
+
+| Chapter | Geometry and rendering language |
+|---|---|
+| Alpine Gate / Pine Descent | Snow peaks, evergreen corridor and clean road |
+| Night Pass | Roadside lamps and reflective markers with stronger headlights |
+| Rival Ridge | Storm rain streaks, wet reflective asphalt and dense fog |
+| Final Run | Morning valley haze with a canyon rock-wall chapter |
+
+The hero, rival and traffic GLB path remains asynchronous and fallback-safe. The
+procedural models stay visible until an authored GLB is ready, while imported
+meshes use distance LOD. Scenery instances now use runtime distance culling; only
+nearby trees, rocks, rain, haze and chapter dressing remain active. The Vite asset
+allowlist ships only runtime tree, garage, rider and audio files instead of the
+complete source library.
+
+## Priority 4 audio feedback
+
+Audio is driven by gameplay state rather than being a single effect layer. Engine
+idle/low/mid/high RPM layers, tire roll, wind, wet-road ambience, braking/skid,
+gear shifts, impact variations, Nitro launch/release, combat, police siren,
+checkpoint and finish cues are state-aware. Storm sectors raise rain ambience and
+wet grip feedback; gravel and oil impacts use tire-skid texture while hard
+barriers use metal-impact texture.
+
+## Priority 6 engineering and test mode
+
+CI runs syntax/asset validation, the production build, preview smoke checks and
+real Playwright browser tests. The matrix covers Chromium, Firefox and mobile
+Chromium with startup performance and accessibility checks. `/?test=1` enables a
+development-only deterministic control surface for skipping countdown, starting
+at a checkpoint, granting Nitro coins, forcing a hazard, setting damage and
+forcing the finish overlay. These controls are not exposed in normal production
+URLs.
+
 ## Phase 3 visual and audio quality
 
 The repository now contains three deterministic GLB exports generated from the
@@ -341,11 +378,12 @@ traffic also uses visibility culling. WebP textures are selected by the runtime
 quality policy with anisotropic filtering, while the same hook is ready for a
 future KTX2/Basis production texture pack.
 
-Environment chapter dressing now has separate Alpine, Night and Morning geometry
-roots. Audio uses explicit menu, countdown, racing, braking, boosting, crash,
-pause and finish states. It crossfades idle/low/mid/high engine loops and layers
-tire roll, wind rush, skid, impact, metal scrape, checkpoint, countdown and
-combat sounds over the existing music and WebAudio synthesis.
+Environment chapter dressing now has Alpine, Night, Morning, Storm and Canyon
+geometry roots. Audio uses explicit menu, countdown, racing, braking, boosting,
+crash, pause and finish states. It crossfades idle/low/mid/high engine loops and
+layers tire roll, wind rush, rain, skid, gear shift, impact, metal scrape,
+checkpoint, countdown, police and combat sounds over the existing music and
+WebAudio synthesis.
 
 ## Phase 4 production platform
 

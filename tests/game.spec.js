@@ -65,3 +65,15 @@ test('priority 2 keeps varied hazards and traffic archetypes in the race model',
   expect(state.hazards).toEqual(expect.arrayContaining(['roadblock','oil','branch','gravel','cones','movingBarrier','policeBlock']));
   expect(state.trafficTypes).toEqual(expect.arrayContaining(['car','van']));
 });
+
+test('development test mode exposes deterministic race controls', async ({page}) => {
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/?test=1');
+  await page.evaluate(()=>window.__motolineTest.startAtCheckpoint(2));
+  await expect.poll(async()=>Number(await page.locator('#distance').textContent())).toBeGreaterThan(1);
+  await page.evaluate(()=>window.__motolineTest.forceObstacle('gravel'));
+  await page.evaluate(()=>window.__motolineTest.grantCoins(15));
+  await expect(page.locator('#nitro-cost')).toHaveText('READY x1');
+  await page.evaluate(()=>window.__motolineTest.setDamage(100));
+  expect(errors).toEqual([]);
+});
