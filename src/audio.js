@@ -1,6 +1,6 @@
 /** Hybrid audio runtime: supplied music/SFX assets plus lightweight original WebAudio layers. */
 export class AudioManager {
- constructor(muted=false){this.ctx=null;this.muted=Boolean(muted);this.ready=false;this.volume=.65;this.nextMusic=0;this.musicStep=0;this.wasBoosting=false;this.wasBraking=false;this.sfx={};this.engineLayers={};this.loops={};this.boostSynth=null;this.state='menu';}
+ constructor(muted=false){this.ctx=null;this.muted=Boolean(muted);this.ready=false;this.volume=.65;this.sectorIntensity=.82;this.nextMusic=0;this.musicStep=0;this.wasBoosting=false;this.wasBraking=false;this.sfx={};this.engineLayers={};this.loops={};this.boostSynth=null;this.state='menu';}
  async unlock(){
   if(this.ready){if(this.ctx?.state==='suspended')await this.ctx.resume();return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -21,6 +21,7 @@ export class AudioManager {
   for(const name of ['road_tire_roll','wind_rush']){const a=new Audio(`/assets/library/audio/sfx/${name}.ogg`);a.preload='auto';a.loop=true;a.volume=0;this.loops[name]=a;}
   this.ready=true;this.setActive(false);await ctx.resume();
  }
+ setSectorIntensity(level='mid'){this.sectorIntensity=level==='high'?1:level==='low'?.72:.86;if(this.musicAsset)this.musicAsset.volume=.28*this.sectorIntensity;if(this.musicBus)this.musicBus.gain.value=.72*this.sectorIntensity;}
  setState(state){this.state=state;if(state!=='boosting')this.stopBoost();if(state!=='racing'&&state!=='boosting'&&state!=='braking')this.stopLoops();}
  setActive(value){this.active=value;if(!value){this.setState('menu');this.stopBoost();this.stopLoops();}else this.setState('racing');this.update(this.speed||0,false);if(this.ready){if(value&&!this.muted)this.musicAsset?.play().catch(()=>{});else this.musicAsset?.pause();}}
  stopLoops(){for(const clip of [...Object.values(this.engineLayers),...Object.values(this.loops)]){clip.pause();clip.currentTime=0;clip.volume=0;}}

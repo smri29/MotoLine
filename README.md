@@ -30,7 +30,7 @@ The project is designed as a polished local/static showcase. It is not currently
 |---|---|---|
 | Runtime | Implemented | Babylon.js scene, procedural road, vehicles, scenery and effects |
 | Race loop | Implemented | Countdown, acceleration, steering, boost, rivals, traffic, hazards and finish flow |
-| Phase 2 depth | Implemented | Three sectors, racing-line rivals, traffic behavior, varied hazards, bike archetypes and Time Trial mode |
+| Priority 1 gameplay depth | Implemented | Five authored sectors, surface-aware handling, personality rivals, meaningful checkpoint cards and bike archetype physics |
 | Phase 3 presentation | Implemented | Generated GLB pack, runtime LOD, WebP texture policy, chapter geometry and layered audio state machine |
 | Phase 4 platform foundation | Implemented | Consent-aware diagnostics, accessibility hardening and browser/device performance matrix |
 | Progression | Showcase-local | Score, coins, combo, checkpoints and mission feedback reset per race |
@@ -211,7 +211,7 @@ Speed is stored in metres per second and displayed in kilometres per hour:
 displayed_kmh = speed_ms × 3.6
 ```
 
-The arcade update combines throttle acceleration, natural drag, braking and Nitro acceleration, then clamps the result to the configured speed ceiling.
+The arcade update combines throttle acceleration, natural drag, weight-adjusted braking and Nitro acceleration, then clamps the result to the configured speed ceiling. Lateral motion applies bike grip, cornering radius, high-speed instability, curve force and a Nitro steering sensitivity multiplier. Leaving the asphalt reduces shoulder grip and increases speed loss; track crests feed suspension compression and a short landing/recovery response.
 
 ### Nitro
 
@@ -260,17 +260,17 @@ damage >= 100
 
 ## Visual and audio design
 
-## Phase 2 gameplay depth
+## Priority 1 gameplay depth
 
-The track is divided into three authored sectors: Alpine Pass, Night Descent
-and Morning Return. Sector data drives the minimap label, environment transition,
-traffic pressure and hazard identity, so the visual and mechanical changes share
-one source of truth.
+The track is divided into five authored sectors: Alpine Gate, Pine Descent, Night
+Pass, Rival Ridge and Final Run. Sector data drives the minimap label, environment
+theme, curve pressure, traffic multiplier, hazard identity and music intensity.
+This keeps the visual chapter and gameplay chapter on the same source of truth.
 
-Rivals follow a deterministic two-lane racing line. They switch lanes at timed
-decision points, react to the player's proximity, rubber-band within a bounded
-speed range and remain behind the player after being overtaken. Civilian traffic
-uses separate speed, respawn and oncoming behavior, keeping rivals readable.
+Bike handling now combines acceleration, braking, cornering grip, high-speed
+steering instability, surface grip, shoulder grip loss, Nitro steering sensitivity,
+weight, suspension response and landing recovery. The three garage archetypes are
+real gameplay choices rather than paint variants:
 
 Hazards now have four gameplay identities: roadblocks cause heavy impact damage,
 oil reduces speed but creates a lateral slide, cones occupy a narrow slalom
@@ -281,14 +281,25 @@ The garage maps its motorcycle choices to three physics archetypes:
 
 | Archetype | Strength | Trade-off |
 |---|---|---|
-| Falcon | Balanced acceleration and grip | No specialization |
-| Viper | Higher acceleration and top speed | Lower handling and Nitro duration |
-| Cobra | Strong handling and braking | Lower top speed |
+| Falcon | Balanced acceleration, grip and recovery | No specialization |
+| Viper | Highest top speed and acceleration | Poor cornering, stability and shoulder grip |
+| Cobra | Strong braking, grip, suspension and recovery | Lower top speed and heavier response |
 
-Time Trial starts with a 105-second clock. Clean checkpoints add two seconds,
-while collisions and missed lines consume time normally. The same road, traffic
-and hazard systems remain active, so the mode changes the player's decision
-pressure instead of creating a separate disconnected game.
+Rivals use four readable personalities: The Hunter attacks gaps and uses short
+boosts, The Technician prefers clean racing lines, The Blocker defends the player's
+lane, and The Rookie makes occasional mistakes. Their decisions react to player
+proximity, sector line, defensive state and overtake pressure. Rubber-banding is
+bounded, and overtaken rivals recover from behind instead of teleporting in front.
+
+Each checkpoint now records sector time, average speed, clean/no-hit status, coins,
+rival gap, current rank and a performance grade from C to S. Clean checkpoint
+results add two seconds in Time Trial and show an in-race result card; checkpoint
+history is also included in the finish summary. Sector transitions reset the
+sector telemetry so the long race reads as a sequence of competitive chapters.
+
+Time Trial starts with a 105-second clock. The same road, traffic and hazard
+systems remain active, so the mode changes decision pressure instead of creating a
+separate disconnected game.
 
 ## Phase 3 visual and audio quality
 
@@ -608,13 +619,10 @@ Confirm the file path, GLB licensing, Y-up orientation, +Z forward convention an
 
 ### Next production gates
 
-1. Import a licensed hero motorcycle and rider GLB with LODs and animations.
-2. Add authored rivals, traffic and environment kits.
-3. Tune traction, suspension, braking and surface response.
-4. Add browser automation and device/GPU performance testing.
-5. Replace synthesized layers with commissioned engine, tire, impact and ambience recordings.
-6. Add accessibility review, crash reporting and consent-aware analytics if needed.
-7. Add authentication, cloud save, server-authoritative results and leaderboards only if the product requires connected competition.
+1. Replace generated showcase geometry with licensed authored bikes, rivals, traffic and environment kits where required.
+2. Replace synthesized layers with commissioned engine, tire, impact and ambience recordings.
+3. Select and configure a production backend for authentication, cloud save, authoritative results, leaderboards and anti-cheat.
+4. Add legal privacy, retention, deletion, moderation and incident-response policy for connected accounts.
 
 ### Online-service requirements
 

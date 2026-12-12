@@ -49,3 +49,12 @@ test('time trial mode starts with a sector timer and bike archetype', async ({pa
   await expect.poll(async()=>Number(await page.locator('#speed').textContent())).toBeGreaterThan(0);
   await page.keyboard.up('w');
 });
+
+test('checkpoint produces a sector performance card', async ({page}) => {
+  await page.goto('/?test=1');
+  await page.evaluate(()=>window.__motolineTest.checkpoint());
+  await expect(page.locator('#checkpoint-panel')).toHaveClass(/visible/);
+  await expect(page.locator('#checkpoint-number')).toHaveText('01');
+  await expect(page.locator('#checkpoint-sector')).toHaveText('ALPINE GATE');
+  await expect(page.locator('#checkpoint-grade')).not.toHaveText('');
+});
