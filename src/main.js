@@ -60,7 +60,7 @@ async function initialize(){
  if(CONFIG.bikeModelUrl)replaceProceduralBike(scene,game.bike,CONFIG.bikeModelUrl);
  const startButton=document.getElementById('overlay-button');startButton.onclick=()=>game.start();
  game.setMode();
- if(testMode)window.__motolineTest={state:()=>({speed:game.speed,coins:game.coins,nitro:game.nitro,nitroCharges:game.nitroCharges,missions:[...game.missionsDone]}),start:()=>game.debugStart(),grantCoins:(count=CONFIG.nitroCoinCost)=>game.debugGrantCoins(count),finish:()=>game.finish(true)};
+ if(testMode)window.__motolineTest={state:()=>({speed:game.speed,coins:game.coins,nitro:game.nitro,nitroCharges:game.nitroCharges,missions:[...game.missionsDone],checkpointsPassed:game.checkpointsPassed}),start:()=>game.debugStart(),grantCoins:(count=CONFIG.nitroCoinCost)=>game.debugGrantCoins(count),finish:()=>game.finish(true)};
  document.getElementById('gyro')?.addEventListener('click',async()=>{const ok=await input.enableGyro();ui.toast(ok?'TILT STEERING ENABLED':'TILT STEERING UNAVAILABLE');});
  document.getElementById('privacy').onclick=()=>ui.showOverlay('PRIVACY & DATA','Motoline stores only local graphics preferences in this showcase build. It does not create accounts, collect telemetry, or upload race results. A connected release will require explicit consent and a published privacy policy.','BACK TO MENU',()=>ui.hideOverlay());
  document.getElementById('mute').onclick=()=>{const on=audio.toggle();savePatch({muted:audio.muted});ui.toast(on?'SOUND ON':'SOUND MUTED');};

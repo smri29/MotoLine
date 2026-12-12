@@ -49,7 +49,7 @@ export class MotolineGame {
   reset(){
   this.z=CONFIG.startingZ;this.offset=-3.8;this.speed=0;this.topSpeed=0;this.elapsed=0;this.score=0;this.scoreBreakdown={distance:0,coins:0,combat:0,checkpoints:0,nearMiss:0,hazards:0,missions:0,bonuses:0};this.coins=0;this.combo=0;this.bestCombo=0;this.nearMisses=0;this.cleanHazards=0;this.nitro=0;this.nitroCoinProgress=0;this.nitroCharges=0;this.nitroChargesEarned=0;this.boosting=false;this.boostKeyWasDown=false;this.boostSeconds=0;this.cleanCheckpoints=0;this.missionsDone=[false,false,false];this.hits=0;this.attackCooldown=0;this.attackFlash=0;this.cameraShake=0;
   this.timeRemaining=null;
-  this.lean=0;this.lateralSpeed=0;this.damage=0;this.crashes=0;this.edgeHitCooldown=0;this.lastHit=-10;this.nextGate=CONFIG.checkpointEvery;
+  this.lean=0;this.lateralSpeed=0;this.damage=0;this.crashes=0;this.edgeHitCooldown=0;this.lastHit=-10;this.nextGate=CONFIG.checkpointEvery;this.checkpointsPassed=0;this.checkpointScore=0;
   this.rank=1+this.traffic.filter(t=>t.rival&&t.direction>0).length;
   this.running=false;this.paused=true;this.finished=false;this.ending=false;this.finishSuccess=false;this.finishTimer=0;this.gas=false;this.brake=false;this.countdown=0;this.countdownBeat=0;
   const rng=seededRandom(8892);
@@ -85,7 +85,7 @@ export class MotolineGame {
   const success=this.finishSuccess;this.ending=false;this.finished=true;this.paused=true;this.running=false;this.audio.setActive(false);
   const expired=this.timeRemaining!==null&&this.timeRemaining<=0;
   this.ui.showOverlay(success?'RACE COMPLETE':'RACE OVER',success?
-   `Finished in ${this.ui.formatTime(this.elapsed)}\nScore ${this.score.toLocaleString()}  •  Rank ${this.rank}\nTop speed ${Math.round(this.topSpeed*3.6)} KM/H  •  Coins ${this.coins}\nNitro charges ${this.nitroChargesEarned}  •  Clean hazards ${this.cleanHazards}\nNear misses ${this.nearMisses}  •  Impacts ${this.crashes}  •  Best combo x${Math.max(1,Math.floor(this.bestCombo)+1)}`:
+   `Finished in ${this.ui.formatTime(this.elapsed)}\nScore ${this.score.toLocaleString()}  •  Rank ${this.rank}\nCheckpoints ${this.checkpointsPassed}/${Math.floor((CONFIG.raceLength-22)/CONFIG.checkpointEvery)}  •  Bonus ${this.checkpointScore.toLocaleString()}\nTop speed ${Math.round(this.topSpeed*3.6)} KM/H  •  Coins ${this.coins}\nNitro charges ${this.nitroChargesEarned}  •  Clean sectors ${this.cleanCheckpoints}\nNear misses ${this.nearMisses}  •  Impacts ${this.crashes}  •  Best combo x${Math.max(1,Math.floor(this.bestCombo)+1)}`:
    (expired?'The clock reached zero. Push harder next run.':'Your motorcycle sustained too much damage. Try a cleaner racing line.'),'RACE AGAIN',()=>this.restart());
  }
  update(dt){
@@ -166,7 +166,7 @@ export class MotolineGame {
    }
   }
   this.rank=1+this.traffic.filter(t=>t.rival&&t.direction>0&&t.z>this.z).length;
-  if(this.z>=this.nextGate){this.addPoints(500,'checkpoints',false);if(this.damage===0)this.cleanCheckpoints++;this.combo=Math.min(8,this.combo+.5);this.audio.checkpoint();this.ui.toast(`CHECKPOINT ${Math.round(this.nextGate/CONFIG.checkpointEvery)}  +500`);this.nextGate+=CONFIG.checkpointEvery;}
+  if(this.z>=this.nextGate){const checkpointReward=this.addPoints(500,'checkpoints',false);this.checkpointsPassed++;this.checkpointScore+=checkpointReward;if(this.damage===0)this.cleanCheckpoints++;this.combo=Math.min(8,this.combo+.5);this.audio.checkpoint();this.ui.toast(`CHECKPOINT ${this.checkpointsPassed}  +${checkpointReward}`);this.nextGate+=CONFIG.checkpointEvery;}
   this.lean=lerp(this.lean,clamp(-steer*.24-this.lateralSpeed*.025,-.42,.42),Math.min(1,dt*7.5));
   this.place(dt);
   this.effects?.update(this.speed,steer,this.boosting,dt);
