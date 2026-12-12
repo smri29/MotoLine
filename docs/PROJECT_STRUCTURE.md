@@ -17,6 +17,10 @@ src/
   themes.js     environment theme definitions and application
   track.js      mathematical road centreline and pose helpers
   assets.js     optional licensed GLB replacement path
+  quality.js    runtime texture sampling and quality policy
+  privacy.js    versioned consent state
+  telemetry.js  consent-aware crash and analytics diagnostics
+  online.js     provider-neutral connected-service contract
   storage.js    versioned local settings/loadout persistence
   config.js     gameplay and engine constants
 
@@ -31,6 +35,7 @@ public/assets/
 scripts/
   check.mjs       syntax, required-file and track geometry checks
   asset-audit.mjs source asset validation
+  generate-models.mjs deterministic GLB export from procedural source geometry
   smoke.mjs       built preview HTTP smoke test
 
 docs/              release, visual, production and structure documentation

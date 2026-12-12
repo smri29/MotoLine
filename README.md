@@ -32,6 +32,7 @@ The project is designed as a polished local/static showcase. It is not currently
 | Race loop | Implemented | Countdown, acceleration, steering, boost, rivals, traffic, hazards and finish flow |
 | Phase 2 depth | Implemented | Three sectors, racing-line rivals, traffic behavior, varied hazards, bike archetypes and Time Trial mode |
 | Phase 3 presentation | Implemented | Generated GLB pack, runtime LOD, WebP texture policy, chapter geometry and layered audio state machine |
+| Phase 4 platform foundation | Implemented | Consent-aware diagnostics, accessibility hardening and browser/device performance matrix |
 | Progression | Showcase-local | Score, coins, combo, checkpoints and mission feedback reset per race |
 | Nitro economy | Implemented | 15 coins earn one charge; Nitro does not regenerate passively |
 | Customization | Implemented | Garage preview, procedural bike paint and rider accent |
@@ -39,7 +40,7 @@ The project is designed as a polished local/static showcase. It is not currently
 | Build | Implemented | Vite production build with curated runtime assets and named chunks |
 | CI | Implemented | GitHub Actions runs install, validation, build and preview smoke tests |
 | CD | External | Vercel builds and deploys the repository |
-| Online services | Not implemented | No accounts, API, leaderboard, cloud save or anti-cheat |
+| Online services | Provider-blocked | Offline-safe contracts exist; authentication, cloud save, authoritative results and leaderboard require a selected backend |
 | Production 3D assets | Optional integration path | Current gameplay bike and traffic are procedural; licensed GLB support exists |
 
 ## Quick start
@@ -310,6 +311,27 @@ roots. Audio uses explicit menu, countdown, racing, braking, boosting, crash,
 pause and finish states. It crossfades idle/low/mid/high engine loops and layers
 tire roll, wind rush, skid, impact, metal scrape, checkpoint, countdown and
 combat sounds over the existing music and WebAudio synthesis.
+
+## Phase 4 production platform
+
+The client now has a privacy-first platform foundation. Crash diagnostics and
+analytics are disabled until the player explicitly chooses `ALLOW REPORTING`;
+the essential-only choice stores no remote telemetry. If configured, reports are
+sent only to `VITE_CRASH_ENDPOINT` and analytics events only to
+`VITE_ANALYTICS_ENDPOINT`. Payloads contain no account identity, score upload or
+advertising identifier.
+
+The CI browser matrix runs Chromium, Firefox and mobile Chromium projects. The
+platform tests cover startup performance, accessible button naming and consent
+behavior. Visible focus styles, reduced-motion support, live timer status and
+keyboard-compatible controls are included in the accessibility baseline.
+
+Connected competition is intentionally not faked on the static client. The
+provider-neutral contract in `src/online.js` requires `VITE_API_BASE_URL` and a
+real backend adapter before sign-in, cloud saves, server-authoritative result
+submission, leaderboards or anti-cheat can be enabled. Those features require a
+provider choice, database schema, authentication secrets, rate limiting, replay
+validation and operational ownership.
 
 ### Visual layers
 

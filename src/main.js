@@ -11,8 +11,11 @@ import {replaceProceduralBike,replaceTrafficModels} from './assets.js';
 import {applyTextureQuality} from './quality.js';
 import {THEMES,applySceneTheme} from './themes.js';
 import {loadSave,savePatch} from './storage.js';
+import {getConsent,setConsent} from './privacy.js';
+import {initDiagnostics,reportEvent} from './telemetry.js';
 
 const ui=new RaceUI(),canvas=document.getElementById('game'),save=loadSave();
+initDiagnostics();
 document.title='Motoline — Ride Beyond Limits';
 const eyebrow=document.querySelector('.eyebrow');if(eyebrow)eyebrow.textContent='MOTOLINE / SEASON ZERO';
 function showError(e){console.error(e);ui.error(e);}
@@ -63,13 +66,18 @@ async function initialize(){
  let bootQuality=save.quality||recommendedQuality();setQuality(bootQuality);
  if(!testMode&&CONFIG.bikeModelUrl)replaceProceduralBike(scene,game.bike,CONFIG.bikeModelUrl);
  if(!testMode&&CONFIG.modelUrls)replaceTrafficModels(scene,game.traffic,CONFIG.modelUrls);
- const startButton=document.getElementById('overlay-button');startButton.onclick=()=>game.start();
+ const startButton=document.getElementById('overlay-button');startButton.onclick=()=>{reportEvent('race_start',{mode:selectedMode,bike:selectedBike});game.start();};
  game.setMode(selectedMode);game.setBikeArchetype(selectedBike);
  document.querySelectorAll('[data-mode]').forEach(button=>{button.classList.toggle('selected',button.dataset.mode===selectedMode);button.addEventListener('click',()=>{selectedMode=button.dataset.mode;game.setMode(selectedMode);savePatch({modeKey:selectedMode});document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===selectedMode));});});
  document.querySelectorAll('[data-bike-archetype]').forEach(button=>{button.classList.toggle('selected',button.dataset.bikeArchetype===selectedBike);button.addEventListener('click',()=>{selectedBike=button.dataset.bikeArchetype;game.setBikeArchetype(selectedBike);savePatch({bikeKey:selectedBike});document.querySelectorAll('[data-bike-archetype]').forEach(b=>b.classList.toggle('selected',b.dataset.bikeArchetype===selectedBike));});});
  if(testMode)window.__motolineTest={state:()=>({speed:game.speed,coins:game.coins,nitro:game.nitro,nitroCharges:game.nitroCharges,missions:[...game.missionsDone],checkpointsPassed:game.checkpointsPassed,timeRemaining:game.timeRemaining,mode:game.modeKey,bike:game.bikeKey}),start:()=>game.debugStart(),grantCoins:(count=CONFIG.nitroCoinCost)=>game.debugGrantCoins(count),finish:()=>game.finish(true)};
  document.getElementById('gyro')?.addEventListener('click',async()=>{const ok=await input.enableGyro();ui.toast(ok?'TILT STEERING ENABLED':'TILT STEERING UNAVAILABLE');});
  document.getElementById('privacy').onclick=()=>ui.showOverlay('PRIVACY & DATA','Motoline stores only local graphics preferences in this showcase build. It does not create accounts, collect telemetry, or upload race results. A connected release will require explicit consent and a published privacy policy.','BACK TO MENU',()=>ui.hideOverlay());
+ const consentBanner=document.getElementById('consent-banner'),consent=getConsent();
+ const closeConsent=choice=>{setConsent(choice);consentBanner?.classList.add('hidden');reportEvent('consent_updated',{analytics:Boolean(choice.analytics),crashReporting:Boolean(choice.crashReporting)});};
+ consentBanner?.classList.toggle('hidden',consent.decided);
+ document.querySelector('[data-consent="essential"]')?.addEventListener('click',()=>closeConsent({analytics:false,crashReporting:false}));
+ document.querySelector('[data-consent="allow"]')?.addEventListener('click',()=>closeConsent({analytics:true,crashReporting:true}));
  document.getElementById('mute').onclick=()=>{const on=audio.toggle();savePatch({muted:audio.muted});ui.toast(on?'SOUND ON':'SOUND MUTED');};
  document.querySelectorAll('[data-quality]').forEach(b=>b.addEventListener('click',()=>setQuality(Number(b.dataset.quality))));
  const settingsPanel=document.getElementById('settings-panel');
