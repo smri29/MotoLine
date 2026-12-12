@@ -94,12 +94,17 @@ export function createCar(scene,name,bodyHex='#c85742',type='car'){
  const chrome=pbr(scene,name+' chrome highlights','#a6b1b3',.27,.75);
  const red=unlit(scene,name+' car brake lamps','#ee4b3b');
  const lamp=unlit(scene,name+' car headlights','#ffefc0');
- const isVan=type==='van',width=isVan?2.35:2.14,height=isVan?1.1:.62,length=isVan?5.5:4.25;
+ const isVan=type==='van',isSports=type==='sports',isPolice=type==='police',width=isVan?2.35:isSports?2.02:2.14,height=isVan?1.1:isSports?.48:.62,length=isVan?5.5:isSports?4.5:4.25;
  box(scene,name+' underbody',visual,dark,width*.92,.25,length,0,.56,0);
  box(scene,name+' body shell',visual,paint,width,height,length,0,1.03,0);
  const hood=box(scene,name+' sculpted front hood',visual,paint,width*.98,.26,length*.30,0,1.36,length*.34);hood.rotation.x=-.055;
- const cabin=box(scene,name+' windows',visual,window,width*.80,isVan?1.28:.72,length*.53,0,isVan?2.05:1.69,-.06);
- const roof=box(scene,name+' painted roof',visual,paint,width*.84,.16,length*.48,0,isVan?2.75:2.1,-.12);
+ const cabin=box(scene,name+' windows',visual,window,width*.80,isVan?1.28:isSports?.52:.72,length*.53,0,isVan?2.05:isSports?1.55:1.69,-.06);
+ const roof=box(scene,name+' painted roof',visual,paint,width*.84,.16,length*.48,0,isVan?2.75:isSports?1.78:2.1,-.12);
+ if(isPolice){
+  const redLight=unlit(scene,name+' police red light','#f23b46'),blueLight=unlit(scene,name+' police blue light','#3478ff');
+  box(scene,name+' police lightbar red',visual,redLight,.22,.13,.18,-.2,2.22,-.05);
+  box(scene,name+' police lightbar blue',visual,blueLight,.22,.13,.18,.2,2.22,-.05);
+ }
  for(const x of [-width/2+.1,width/2-.1]){
    for(const z of [-length*.32,length*.32])tire(scene,name+' tire',visual,dark,x,.54,z,.47);
    box(scene,name+' rear running light',visual,red,.32,.20,.085,x*.72,1.0,-length*.50-.04);

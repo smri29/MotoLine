@@ -301,6 +301,30 @@ Time Trial starts with a 105-second clock. The same road, traffic and hazard
 systems remain active, so the mode changes decision pressure instead of creating a
 separate disconnected game.
 
+## Priority 2 obstacles and traffic
+
+Obstacles remain in the race because they create lane choice, risk around coin
+routes, Nitro timing and a reason to earn clean-pass rewards. The hazard catalog
+now contains distinct visual and mechanical identities:
+
+| Hazard | Gameplay role |
+|---|---|
+| Roadblock | Direct collision risk and heavy speed loss |
+| Oil patch | Reduced grip and lateral slide |
+| Fallen branch | Fast lane-change reaction |
+| Loose gravel | Sustained speed loss and unstable line |
+| Traffic cones | Narrow slalom window |
+| Moving barrier | Timing challenge with a sweeping lane position |
+| Police block | High-risk forced route choice |
+
+Traffic is no longer a static moving wall. Procedural traffic includes slow vans,
+standard cars, sports cars and police vehicles, alongside rival bikes. Vehicles
+use different speeds, lane changes and reactions: vans change lanes slowly, sports
+cars overtake, police vehicles respond to the player's lane, and vehicles brake
+when a hazard or traffic pack blocks their line. The race now surfaces near miss,
+slipstream, overtake, blocked lane and emergency brake events through scoring and
+short in-world notifications.
+
 ## Phase 3 visual and audio quality
 
 The repository now contains three deterministic GLB exports generated from the

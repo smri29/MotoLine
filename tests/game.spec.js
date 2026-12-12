@@ -58,3 +58,10 @@ test('checkpoint produces a sector performance card', async ({page}) => {
   await expect(page.locator('#checkpoint-sector')).toHaveText('ALPINE GATE');
   await expect(page.locator('#checkpoint-grade')).not.toHaveText('');
 });
+
+test('priority 2 keeps varied hazards and traffic archetypes in the race model', async ({page}) => {
+  await page.goto('/?test=1');
+  const state=await page.evaluate(()=>window.__motolineTest.state());
+  expect(state.hazards).toEqual(expect.arrayContaining(['roadblock','oil','branch','gravel','cones','movingBarrier','policeBlock']));
+  expect(state.trafficTypes).toEqual(expect.arrayContaining(['car','van']));
+});
