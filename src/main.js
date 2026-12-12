@@ -1,5 +1,5 @@
 import {Engine,Scene,FreeCamera,Vector3,Color3,Color4,HemisphericLight,DirectionalLight,ShadowGenerator} from '@babylonjs/core';
-import {CONFIG,lerp} from './config.js';
+import {CONFIG,lerp,sectorAt} from './config.js';
 import {makeMaterials} from './materials.js';
 import {createScenery,createSky} from './scenery.js';
 import {MotolineGame} from './game.js';
@@ -16,7 +16,9 @@ document.title='Motoline — Ride Beyond Limits';
 const eyebrow=document.querySelector('.eyebrow');if(eyebrow)eyebrow.textContent='MOTOLINE / SEASON ZERO';
 function showError(e){console.error(e);ui.error(e);}
 async function initialize(){
- const testMode=new URLSearchParams(location.search).has('test');
+ const params=new URLSearchParams(location.search),testMode=params.has('test');
+ let selectedMode=CONFIG.modes[params.get('mode')]?params.get('mode'):CONFIG.modes[save.modeKey]?save.modeKey:'goated';
+ let selectedBike=CONFIG.bikeArchetypes[params.get('bike')]?params.get('bike'):CONFIG.bikeArchetypes[save.bikeKey]?save.bikeKey:'balanced';
  const engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:!testMode});
  engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.08));
  const scene=new Scene(engine);
@@ -50,7 +52,7 @@ async function initialize(){
   ui.toast(['','LOW GRAPHICS','MEDIUM GRAPHICS','HIGH GRAPHICS'][level]);
  };
  input=makeInput({pause:()=>game?.pause(),restart:()=>game?.restart(),mute:()=>{const on=audio.toggle();savePatch({muted:audio.muted});ui.toast(on?'SOUND ON':'SOUND MUTED');},quality:setQuality});
- game=new MotolineGame({scene,camera,input,ui,audio,effects:null,shadow,testMode});
+ game=new MotolineGame({scene,camera,input,ui,audio,effects:null,shadow,testMode,modeKey:selectedMode,bikeKey:selectedBike});
  applySceneTheme(scene,sun,sky,currentTheme,mats,game.bike);
  game.setTheme=setTheme;
  if(shadow)for(const m of game.bike.visual.getChildMeshes(false))if(m.isVisible)shadow.addShadowCaster(m);
@@ -59,8 +61,10 @@ async function initialize(){
  let bootQuality=save.quality||recommendedQuality();setQuality(bootQuality);
  if(CONFIG.bikeModelUrl)replaceProceduralBike(scene,game.bike,CONFIG.bikeModelUrl);
  const startButton=document.getElementById('overlay-button');startButton.onclick=()=>game.start();
- game.setMode();
- if(testMode)window.__motolineTest={state:()=>({speed:game.speed,coins:game.coins,nitro:game.nitro,nitroCharges:game.nitroCharges,missions:[...game.missionsDone],checkpointsPassed:game.checkpointsPassed}),start:()=>game.debugStart(),grantCoins:(count=CONFIG.nitroCoinCost)=>game.debugGrantCoins(count),finish:()=>game.finish(true)};
+ game.setMode(selectedMode);game.setBikeArchetype(selectedBike);
+ document.querySelectorAll('[data-mode]').forEach(button=>{button.classList.toggle('selected',button.dataset.mode===selectedMode);button.addEventListener('click',()=>{selectedMode=button.dataset.mode;game.setMode(selectedMode);savePatch({modeKey:selectedMode});document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===selectedMode));});});
+ document.querySelectorAll('[data-bike-archetype]').forEach(button=>{button.classList.toggle('selected',button.dataset.bikeArchetype===selectedBike);button.addEventListener('click',()=>{selectedBike=button.dataset.bikeArchetype;game.setBikeArchetype(selectedBike);savePatch({bikeKey:selectedBike});document.querySelectorAll('[data-bike-archetype]').forEach(b=>b.classList.toggle('selected',b.dataset.bikeArchetype===selectedBike));});});
+ if(testMode)window.__motolineTest={state:()=>({speed:game.speed,coins:game.coins,nitro:game.nitro,nitroCharges:game.nitroCharges,missions:[...game.missionsDone],checkpointsPassed:game.checkpointsPassed,timeRemaining:game.timeRemaining,mode:game.modeKey,bike:game.bikeKey}),start:()=>game.debugStart(),grantCoins:(count=CONFIG.nitroCoinCost)=>game.debugGrantCoins(count),finish:()=>game.finish(true)};
  document.getElementById('gyro')?.addEventListener('click',async()=>{const ok=await input.enableGyro();ui.toast(ok?'TILT STEERING ENABLED':'TILT STEERING UNAVAILABLE');});
  document.getElementById('privacy').onclick=()=>ui.showOverlay('PRIVACY & DATA','Motoline stores only local graphics preferences in this showcase build. It does not create accounts, collect telemetry, or upload race results. A connected release will require explicit consent and a published privacy policy.','BACK TO MENU',()=>ui.hideOverlay());
  document.getElementById('mute').onclick=()=>{const on=audio.toggle();savePatch({muted:audio.muted});ui.toast(on?'SOUND ON':'SOUND MUTED');};
@@ -74,17 +78,18 @@ async function initialize(){
  const garagePanel=document.getElementById('garage-panel');
  document.getElementById('garage')?.addEventListener('click',()=>garagePanel?.classList.toggle('hidden'));
  document.getElementById('garage-close')?.addEventListener('click',()=>garagePanel?.classList.add('hidden'));
- document.querySelectorAll('[data-garage-bike]').forEach(button=>button.addEventListener('click',()=>{const image=document.getElementById('garage-bike-hero');if(image)image.src=button.dataset.garageBike;const paint=button.dataset.paint||'#e33f45';if(game?.bike?.paint)game.bike.paint.albedoColor=Color3.FromHexString(paint);savePatch({bikePaint:paint,bikePreview:button.dataset.garageBike});}));
+ document.querySelectorAll('[data-garage-bike]').forEach(button=>button.addEventListener('click',()=>{const image=document.getElementById('garage-bike-hero');if(image)image.src=button.dataset.garageBike;const paint=button.dataset.paint||'#e33f45';const archetype=button.dataset.garageBike.includes('viper')?'sprint':button.dataset.garageBike.includes('cobra')?'grip':'balanced';selectedBike=archetype;game.setBikeArchetype(archetype);if(game?.bike?.paint)game.bike.paint.albedoColor=Color3.FromHexString(paint);savePatch({bikeKey:archetype,bikePaint:paint,bikePreview:button.dataset.garageBike});document.querySelectorAll('[data-bike-archetype]').forEach(b=>b.classList.toggle('selected',b.dataset.bikeArchetype===selectedBike));}));
  document.querySelectorAll('[data-garage-rider]').forEach(button=>button.addEventListener('click',()=>{const accent=button.dataset.accent||'#fbc25e';if(game?.bike?.suitPanel)game.bike.suitPanel.albedoColor=Color3.FromHexString(accent);savePatch({riderAccent:accent});}));
  const savedBike=document.querySelector(`[data-garage-bike][data-garage-bike="${CSS.escape(save.bikePreview)}"]`);
- if(savedBike) savedBike.click();
+ if(savedBike&&!params.has('bike')) savedBike.click();
+ if(!params.has('bike')&&CONFIG.bikeArchetypes[save.bikeKey]){selectedBike=save.bikeKey;game.setBikeArchetype(selectedBike);}
  if(game?.bike?.suitPanel) game.bike.suitPanel.albedoColor=Color3.FromHexString(save.riderAccent);
  const last={t:performance.now(),fps:0,sum:0,count:0};
- const environmentKeys=['alpine','night','morning'];let environmentIndex=-1,fromKey='alpine',toKey='alpine',fromTheme=THEMES.alpine,toTheme=THEMES.alpine,atmosphereBlend=1,atmosphereApplyClock=1;
+ const environmentKeys=CONFIG.sectors.map(sector=>sector.theme);let environmentIndex=-1,fromKey='alpine',toKey='alpine',fromTheme=THEMES.alpine,toTheme=THEMES.alpine,atmosphereBlend=1,atmosphereApplyClock=1;
  const themeCache=Object.fromEntries(Object.entries(THEMES).map(([key,theme])=>[key,{clear:Color3.FromHexString(theme.clear),fog:Color3.FromHexString(theme.fog),ambient:Color3.FromHexString(theme.ambient),sun:Color3.FromHexString(theme.sun),dir:new Vector3(...theme.sunDir).normalize()}]));
  const blendClear=new Color3(),blendFog=new Color3(),blendAmbient=new Color3(),blendSun=new Color3(),blendDir=new Vector3();
  const blendColor=(a,b,t,out)=>{out.r=a.r+(b.r-a.r)*t;out.g=a.g+(b.g-a.g)*t;out.b=a.b+(b.b-a.b)*t;return out;};
- const syncEnvironment=dt=>{const progress=Math.max(0,Math.min(.999,(game.z-CONFIG.startingZ)/CONFIG.raceLength)),next=Math.min(environmentKeys.length-1,Math.floor(progress*environmentKeys.length));if(next!==environmentIndex){if(environmentIndex<0){fromKey=environmentKeys[next];toKey=fromKey;fromTheme=THEMES[fromKey];toTheme=fromTheme;atmosphereBlend=1;}else{fromKey=toKey;toKey=environmentKeys[next];fromTheme=toTheme;toTheme=THEMES[toKey];atmosphereBlend=0;}environmentIndex=next;themeDressing.setTheme('alpine');}
+ const syncEnvironment=dt=>{const currentSector=sectorAt(game.z),next=Math.max(0,environmentKeys.indexOf(currentSector.theme));if(next!==environmentIndex){if(environmentIndex<0){fromKey=environmentKeys[next];toKey=fromKey;fromTheme=THEMES[fromKey];toTheme=fromTheme;atmosphereBlend=1;}else{fromKey=toKey;toKey=environmentKeys[next];fromTheme=toTheme;toTheme=THEMES[toKey];atmosphereBlend=0;}environmentIndex=next;themeDressing.setTheme('alpine');}
   atmosphereBlend=environmentIndex===0&&fromTheme===toTheme?1:Math.min(1,atmosphereBlend+dt/7);
   atmosphereApplyClock+=dt;if(atmosphereApplyClock<.033)return;atmosphereApplyClock=0;
   const t=atmosphereBlend,from=themeCache[fromKey],to=themeCache[toKey],clear=blendColor(from.clear,to.clear,t,blendClear),fog=blendColor(from.fog,to.fog,t,blendFog),ambient=blendColor(from.ambient,to.ambient,t,blendAmbient),sunColor=blendColor(from.sun,to.sun,t,blendSun);blendDir.x=from.dir.x+(to.dir.x-from.dir.x)*t;blendDir.y=from.dir.y+(to.dir.y-from.dir.y)*t;blendDir.z=from.dir.z+(to.dir.z-from.dir.z)*t;blendDir.normalize();

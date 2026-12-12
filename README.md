@@ -30,6 +30,7 @@ The project is designed as a polished local/static showcase. It is not currently
 |---|---|---|
 | Runtime | Implemented | Babylon.js scene, procedural road, vehicles, scenery and effects |
 | Race loop | Implemented | Countdown, acceleration, steering, boost, rivals, traffic, hazards and finish flow |
+| Phase 2 depth | Implemented | Three sectors, racing-line rivals, traffic behavior, varied hazards, bike archetypes and Time Trial mode |
 | Progression | Showcase-local | Score, coins, combo, checkpoints and mission feedback reset per race |
 | Nitro economy | Implemented | 15 coins earn one charge; Nitro does not regenerate passively |
 | Customization | Implemented | Garage preview, procedural bike paint and rider accent |
@@ -256,6 +257,36 @@ damage >= 100
 ```
 
 ## Visual and audio design
+
+## Phase 2 gameplay depth
+
+The track is divided into three authored sectors: Alpine Pass, Night Descent
+and Morning Return. Sector data drives the minimap label, environment transition,
+traffic pressure and hazard identity, so the visual and mechanical changes share
+one source of truth.
+
+Rivals follow a deterministic two-lane racing line. They switch lanes at timed
+decision points, react to the player's proximity, rubber-band within a bounded
+speed range and remain behind the player after being overtaken. Civilian traffic
+uses separate speed, respawn and oncoming behavior, keeping rivals readable.
+
+Hazards now have four gameplay identities: roadblocks cause heavy impact damage,
+oil reduces speed but creates a lateral slide, cones occupy a narrow slalom
+window, and debris is light but fast to clear. Clean passes award different
+rewards; collisions apply type-specific damage and penalties.
+
+The garage maps its motorcycle choices to three physics archetypes:
+
+| Archetype | Strength | Trade-off |
+|---|---|---|
+| Falcon | Balanced acceleration and grip | No specialization |
+| Viper | Higher acceleration and top speed | Lower handling and Nitro duration |
+| Cobra | Strong handling and braking | Lower top speed |
+
+Time Trial starts with a 105-second clock. Clean checkpoints add two seconds,
+while collisions and missed lines consume time normally. The same road, traffic
+and hazard systems remain active, so the mode changes the player's decision
+pressure instead of creating a separate disconnected game.
 
 ### Visual layers
 

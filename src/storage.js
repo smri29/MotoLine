@@ -6,6 +6,8 @@ const defaults = Object.freeze({
   bikePaint: '#e33f45',
   bikePreview: '/assets/library/garage/motorcycles/falcon-red-preview.png',
   riderAccent: '#fbc25e',
+  modeKey: 'goated',
+  bikeKey: 'balanced',
 });
 
 export function loadSave() {

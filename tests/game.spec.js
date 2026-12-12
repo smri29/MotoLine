@@ -39,3 +39,13 @@ test('pause, resume and finish result summary work', async ({page}) => {
   await expect(page.locator('#overlay-message')).toContainText('Top speed');
   await expect(page.locator('#overlay-message')).toContainText('Checkpoints 0/6');
 });
+
+test('time trial mode starts with a sector timer and bike archetype', async ({page}) => {
+  await page.goto('/?test=1&mode=timeTrial&bike=sprint');
+  await expect(page.locator('#mode')).toHaveText('TIME TRIAL');
+  await expect.poll(async()=>await page.evaluate(()=>window.__motolineTest.state())).toMatchObject({mode:'timeTrial',bike:'sprint',timeRemaining:105});
+  await page.evaluate(()=>window.__motolineTest.start());
+  await page.keyboard.down('w');
+  await expect.poll(async()=>Number(await page.locator('#speed').textContent())).toBeGreaterThan(0);
+  await page.keyboard.up('w');
+});
