@@ -22,6 +22,16 @@ const runtimeAssets = [
   'assets/library/audio/sfx/checkpoint.ogg',
   'assets/library/audio/sfx/race_go.ogg',
   'assets/library/audio/sfx/engine_rev.ogg',
+  'assets/library/audio/sfx/engine_idle.ogg',
+  'assets/library/audio/sfx/engine_low_rpm.ogg',
+  'assets/library/audio/sfx/engine_mid_rpm.ogg',
+  'assets/library/audio/sfx/engine_high_rpm.ogg',
+  'assets/library/audio/sfx/road_tire_roll.ogg',
+  'assets/library/audio/sfx/tire_skid.ogg',
+  'assets/library/audio/sfx/wind_rush.ogg',
+  'assets/library/audio/sfx/metal_scrape.ogg',
+  'assets/library/audio/sfx/combat_hit.ogg',
+  'assets/library/audio/sfx/countdown_tick.ogg',
 ];
 
 function copyRuntimeAssets() {

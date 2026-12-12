@@ -13,6 +13,9 @@ const refs=files(graphics).filter(x=>x.toLowerCase().endsWith('.png')).sort();
 const refInfo=refs.map(name=>{const size=pngSize(path.join(graphics,name));return {name,size};});
 const modelFiles=files(models).filter(x=>/\.(glb|gltf)$/i.test(x));
 const audioFiles=recursiveFiles(audio).filter(x=>/\.(wav|ogg|mp3|m4a)$/i.test(x));
+const requiredModels=['motoline-hero-bike.glb','motoline-rival-bike.glb','motoline-traffic-car.glb'];
+const missingModels=requiredModels.filter(name=>!modelFiles.includes(name));
+if(missingModels.length)throw Error(`Required Phase 3 GLB assets are missing: ${missingModels.join(', ')}`);
 for(const ref of refInfo){if(!ref.size||ref.size.width<1280||ref.size.height<720)throw Error(`Reference image is below 720p: ${ref.name}`);}
 if(refs.length<4)throw Error('Expected at least four visual reference images.');
 console.log(`PASS — ${refs.length} visual references validated at ${refInfo[0]?.size?.width}x${refInfo[0]?.size?.height}.`);

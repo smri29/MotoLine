@@ -13,9 +13,11 @@ export const CONFIG = Object.freeze({
   coinSpacing: 115,
   nitroCoinCost: 15,
   nitroDuration: 3.4,
+  nitroMinSpeed: 8,
   coinBasePoints: 40,
   missionReward: 250,
-  bikeModelUrl: null, // put a licensed .glb into public/assets/models/ and set path here
+  bikeModelUrl: '/assets/models/motoline-hero-bike.glb',
+  modelUrls: Object.freeze({hero:'/assets/models/motoline-hero-bike.glb',rival:'/assets/models/motoline-rival-bike.glb',traffic:'/assets/models/motoline-traffic-car.glb'}),
   graphics: 'high',
   sectors: Object.freeze([
     Object.freeze({key:'alpine',label:'ALPINE PASS',start:32,end:1860,theme:'alpine',traffic:1,hazards:'roadblock'}),

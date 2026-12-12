@@ -7,7 +7,8 @@ import {makeInput} from './input.js';
 import {makeEffects} from './effects.js';
 import {AudioManager} from './audio.js';
 import {RaceUI} from './ui.js';
-import {replaceProceduralBike} from './assets.js';
+import {replaceProceduralBike,replaceTrafficModels} from './assets.js';
+import {applyTextureQuality} from './quality.js';
 import {THEMES,applySceneTheme} from './themes.js';
 import {loadSave,savePatch} from './storage.js';
 
@@ -46,6 +47,7 @@ async function initialize(){
  const setQuality=level=>{
   const scale=level===3?Math.max(1,window.devicePixelRatio/1.08):level===2?Math.max(1.25,window.devicePixelRatio/1.35):Math.max(1.75,window.devicePixelRatio);
   engine.setHardwareScalingLevel(scale);
+  applyTextureQuality(scene,level);
   if(effects)effects.quality(level);
   savePatch({quality:level});
   document.querySelectorAll('[data-quality]').forEach(b=>b.classList.toggle('active',Number(b.dataset.quality)===level));
@@ -59,7 +61,8 @@ async function initialize(){
  effects=testMode?{quality(){},setTheme(){},update(){},hit(){}}:makeEffects(scene,camera,game.bike);game.effects=effects;effects.setTheme?.(THEMES[currentTheme]);
  const recommendedQuality=()=>{const memory=navigator.deviceMemory||8,cores=navigator.hardwareConcurrency||8,mobile=matchMedia('(max-width: 800px)').matches;return memory<=3||cores<=4?1:mobile||memory<=6?2:3;};
  let bootQuality=save.quality||recommendedQuality();setQuality(bootQuality);
- if(CONFIG.bikeModelUrl)replaceProceduralBike(scene,game.bike,CONFIG.bikeModelUrl);
+ if(!testMode&&CONFIG.bikeModelUrl)replaceProceduralBike(scene,game.bike,CONFIG.bikeModelUrl);
+ if(!testMode&&CONFIG.modelUrls)replaceTrafficModels(scene,game.traffic,CONFIG.modelUrls);
  const startButton=document.getElementById('overlay-button');startButton.onclick=()=>game.start();
  game.setMode(selectedMode);game.setBikeArchetype(selectedBike);
  document.querySelectorAll('[data-mode]').forEach(button=>{button.classList.toggle('selected',button.dataset.mode===selectedMode);button.addEventListener('click',()=>{selectedMode=button.dataset.mode;game.setMode(selectedMode);savePatch({modeKey:selectedMode});document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===selectedMode));});});
@@ -89,7 +92,7 @@ async function initialize(){
  const themeCache=Object.fromEntries(Object.entries(THEMES).map(([key,theme])=>[key,{clear:Color3.FromHexString(theme.clear),fog:Color3.FromHexString(theme.fog),ambient:Color3.FromHexString(theme.ambient),sun:Color3.FromHexString(theme.sun),dir:new Vector3(...theme.sunDir).normalize()}]));
  const blendClear=new Color3(),blendFog=new Color3(),blendAmbient=new Color3(),blendSun=new Color3(),blendDir=new Vector3();
  const blendColor=(a,b,t,out)=>{out.r=a.r+(b.r-a.r)*t;out.g=a.g+(b.g-a.g)*t;out.b=a.b+(b.b-a.b)*t;return out;};
- const syncEnvironment=dt=>{const currentSector=sectorAt(game.z),next=Math.max(0,environmentKeys.indexOf(currentSector.theme));if(next!==environmentIndex){if(environmentIndex<0){fromKey=environmentKeys[next];toKey=fromKey;fromTheme=THEMES[fromKey];toTheme=fromTheme;atmosphereBlend=1;}else{fromKey=toKey;toKey=environmentKeys[next];fromTheme=toTheme;toTheme=THEMES[toKey];atmosphereBlend=0;}environmentIndex=next;themeDressing.setTheme('alpine');}
+ const syncEnvironment=dt=>{const currentSector=sectorAt(game.z),next=Math.max(0,environmentKeys.indexOf(currentSector.theme));if(next!==environmentIndex){if(environmentIndex<0){fromKey=environmentKeys[next];toKey=fromKey;fromTheme=THEMES[fromKey];toTheme=fromTheme;atmosphereBlend=1;}else{fromKey=toKey;toKey=environmentKeys[next];fromTheme=toTheme;toTheme=THEMES[toKey];atmosphereBlend=0;}environmentIndex=next;themeDressing.setTheme(currentSector.theme);}
   atmosphereBlend=environmentIndex===0&&fromTheme===toTheme?1:Math.min(1,atmosphereBlend+dt/7);
   atmosphereApplyClock+=dt;if(atmosphereApplyClock<.033)return;atmosphereApplyClock=0;
   const t=atmosphereBlend,from=themeCache[fromKey],to=themeCache[toKey],clear=blendColor(from.clear,to.clear,t,blendClear),fog=blendColor(from.fog,to.fog,t,blendFog),ambient=blendColor(from.ambient,to.ambient,t,blendAmbient),sunColor=blendColor(from.sun,to.sun,t,blendSun);blendDir.x=from.dir.x+(to.dir.x-from.dir.x)*t;blendDir.y=from.dir.y+(to.dir.y-from.dir.y)*t;blendDir.z=from.dir.z+(to.dir.z-from.dir.z)*t;blendDir.normalize();

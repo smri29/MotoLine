@@ -1,5 +1,6 @@
 import {Vector3,MeshBuilder,StandardMaterial,Color3,TransformNode} from '@babylonjs/core';
 import {createBike,createCar} from './vehicles.js';
+import {configureModelLOD,tintImportedModel} from './assets.js';
 import {CONFIG,clamp,lerp,seededRandom,sectorAt} from './config.js';
 import {trackX,trackY,trackDX,trackAngle,trackBank,pose} from './track.js';
 
@@ -50,7 +51,7 @@ export class MotolineGame {
   }
  }
  setMode(modeKey=this.modeKey){this.modeKey=CONFIG.modes[modeKey]?modeKey:'goated';this.mode=this.modeKey;this.reset();this.ui.configureMode(CONFIG.modes[this.modeKey]);}
- setBikeArchetype(bikeKey){if(!CONFIG.bikeArchetypes[bikeKey])return;this.bikeKey=bikeKey;this.bikeSpec=CONFIG.bikeArchetypes[bikeKey];if(this.bike?.paint)this.bike.paint.albedoColor=Color3.FromHexString(this.bikeSpec.paint);}
+ setBikeArchetype(bikeKey){if(!CONFIG.bikeArchetypes[bikeKey])return;this.bikeKey=bikeKey;this.bikeSpec=CONFIG.bikeArchetypes[bikeKey];if(this.bike?.paint)this.bike.paint.albedoColor=Color3.FromHexString(this.bikeSpec.paint);tintImportedModel(this.bike,this.bikeSpec.paint?Color3.FromHexString(this.bikeSpec.paint):null);}
  makeTraffic(){
   const rng=seededRandom(8892),colors=['#ca5141','#f2efdc','#226b7f','#be9341','#6e7f90','#bf6958','#414b61'];
   const trafficCount=this.testMode?2:CONFIG.trafficCount;
@@ -58,6 +59,7 @@ export class MotolineGame {
    const direction=i%3===0?-1:1;
    const rival=i%4===0&&direction>0;
    const entity=rival?createBike(this.scene,'opponent '+i,colors[i%colors.length]):createCar(this.scene,'motor traffic '+i,colors[i%colors.length],i%7===0?'van':'car');
+   configureModelLOD(entity.root,300);
    const baseSpeed=rival?66+rng()*12:45+rng()*22;
    const lane=direction<0?ONCOMING_LANES[i%ONCOMING_LANES.length]:RACE_LANES[i%RACE_LANES.length];
    const t={entity,rival,direction,z:260+i*185+rng()*68,lane,desiredLane:lane,speed:baseSpeed,baseSpeed,seed:i*.51,nearMissAt:-10,skill:.82+rng()*.22,behavior:rival?'rival':'civilian',laneTimer:0};
@@ -84,15 +86,15 @@ export class MotolineGame {
   if(this.boostSeconds>=8)this.completeMission(2,'BOOST RUN');
  }
  debugGrantCoins(count=CONFIG.nitroCoinCost){for(let i=0;i<count;i++){this.coins++;this.nitroCoinProgress++;if(this.nitroCoinProgress>=CONFIG.nitroCoinCost){this.nitroCoinProgress-=CONFIG.nitroCoinCost;this.nitroCharges++;this.nitroChargesEarned++;}}this.updateMissionState();this.ui.update(this);}
- debugStart(){this.running=true;this.paused=false;this.countdown=0;this.ui.hideOverlay();this.ui.update(this);}
+ debugStart(){this.running=true;this.paused=false;this.countdown=0;this.audio.setState?.('racing');this.ui.hideOverlay();this.ui.update(this);}
  async start(){
   try{await this.audio.unlock();}catch(e){console.warn('Audio unavailable:',e.message);}
-  this.running=true;this.paused=false;this.countdown=3.2;this.countdownBeat=4;this.ui.hideOverlay();this.audio.setActive(true);this.ui.toast('3');
+  this.running=true;this.paused=false;this.countdown=3.2;this.countdownBeat=4;this.ui.hideOverlay();this.audio.setActive(true);this.audio.setState?.('countdown');this.audio.playSfx?.('countdown_tick',.42);this.ui.toast('3');
  }
  pause(){
   if(this.finished||this.ending)return;
   if(!this.running){this.start();return;}
-  this.paused=!this.paused;this.audio.setActive(!this.paused);
+  this.paused=!this.paused;this.audio.setActive(!this.paused);if(this.paused)this.audio.setState?.('paused');
   if(this.paused)this.ui.showOverlay('RACE PAUSED','Take your time. Your next checkpoint is up the mountain.','RESUME RACE',()=>this.pause());
   else this.ui.hideOverlay();
  }
@@ -117,7 +119,8 @@ export class MotolineGame {
   if(this.countdown>0){
    this.countdown=Math.max(0,this.countdown-dt);
    const beat=Math.ceil(this.countdown);
-   if(beat!==this.countdownBeat){this.countdownBeat=beat;if(beat>0)this.ui.toast(String(beat));else this.ui.toast('GO');}
+   if(beat!==this.countdownBeat){this.countdownBeat=beat;if(beat>0){this.audio.playSfx?.('countdown_tick',.42);this.ui.toast(String(beat));}else{this.audio.playSfx?.('race_go',.65);this.ui.toast('GO');}}
+   this.audio.setState?.('countdown');
    this.audio.update(0,false,false,false);this.ui.update(this);return;
   }
   // The clock starts on GO, not when the rider opens the start gate.
@@ -125,9 +128,9 @@ export class MotolineGame {
   if(this.timeRemaining!==null)this.timeRemaining-=dt;
   this.gas=this.input.isDown('gas');this.brake=this.input.isDown('brake');
   const boostHeld=this.input.isDown('boost');
-  if(boostHeld&&!this.boostKeyWasDown&&this.nitro<=0&&this.nitroCharges>0&&this.speed>18){this.nitroCharges--;this.nitro=100;this.ui.toast('NITRO ENGAGED');}
+  if(boostHeld&&!this.boostKeyWasDown&&this.nitro<=0&&this.nitroCharges>0&&this.speed>CONFIG.nitroMinSpeed){this.nitroCharges--;this.nitro=100;this.ui.toast('NITRO ENGAGED');}
   this.boostKeyWasDown=boostHeld;
-  this.boosting=boostHeld&&this.nitro>0&&this.speed>18;
+  this.boosting=boostHeld&&this.nitro>0&&this.speed>CONFIG.nitroMinSpeed;
   if(this.boosting)this.nitro=clamp(this.nitro-(100/this.bikeSpec.nitroDuration)*dt,0,100);
   if(this.boosting)this.boostSeconds+=dt;
   this.attackCooldown=Math.max(0,this.attackCooldown-dt);this.attackFlash=Math.max(0,this.attackFlash-dt);this.cameraShake=Math.max(0,this.cameraShake-dt*1.8);if(this.boosting)this.cameraShake=Math.max(this.cameraShake,.035);

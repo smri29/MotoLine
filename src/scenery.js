@@ -163,14 +163,11 @@ function signs(scene,mats){
  const banner=MeshBuilder.CreatePlane('finish banner face',{width:10.5,height:1.65,sideOrientation:Mesh.DOUBLESIDE},scene);banner.parent=node;banner.position.set(0,7.15,-.58);banner.material=finishText;
 }
 function createThemeDressing(scene,mats){
- const roots={alpine:new TransformNode('theme dressing alpine',scene)};roots.alpine.setEnabled(false);
- const lightMaterial=unlit(scene,'alpine roadside light','#47dff0');
- for(let z=80;z<CONFIG.raceLength;z+=170){
-   // Alpine dressing is the only selectable runtime chapter. Future city/canyon
-   // packs belong in separate authored track modules rather than hidden geometry.
-   const p=pose(z,0),lamp=new TransformNode(`roadside light ${z}`,scene);lamp.parent=roots.alpine;lamp.position.set(p.x,p.y,p.z);lamp.rotation.y=p.a;
-   for(const x of [-10.8,10.8]){box(scene,'roadside light pole',lamp,mats.post,.08,4.3,.08,x,2.15,0);box(scene,'roadside light',lamp,lightMaterial,.35,.08,.35,x,4.3,0);}
- }
+ const roots={alpine:new TransformNode('theme dressing alpine',scene),night:new TransformNode('theme dressing night',scene),morning:new TransformNode('theme dressing morning',scene)};Object.values(roots).forEach(root=>root.setEnabled(false));
+ const alpineLight=unlit(scene,'alpine roadside light','#47dff0'),nightLight=unlit(scene,'night roadside light','#9bb7ff'),morningLight=unlit(scene,'morning roadside light','#ffd47a');
+ for(let z=80;z<1860;z+=170){const p=pose(z,0),lamp=new TransformNode(`alpine roadside light ${z}`,scene);lamp.parent=roots.alpine;lamp.position.set(p.x,p.y,p.z);lamp.rotation.y=p.a;for(const x of [-10.8,10.8]){box(scene,'alpine light pole',lamp,mats.post,.08,4.3,.08,x,2.15,0);box(scene,'alpine light',lamp,alpineLight,.35,.08,.35,x,4.3,0);}}
+ for(let z=1860;z<3730;z+=150){const p=pose(z,0),lamp=new TransformNode(`night roadside light ${z}`,scene);lamp.parent=roots.night;lamp.position.set(p.x,p.y,p.z);lamp.rotation.y=p.a;for(const x of [-10.8,10.8]){box(scene,'night light pole',lamp,mats.post,.1,4.8,.1,x,2.4,0);box(scene,'night light',lamp,nightLight,.42,.1,.42,x,4.8,0);}}
+ for(let z=3730;z<CONFIG.raceLength;z+=165){const p=pose(z,0),lamp=new TransformNode(`morning roadside light ${z}`,scene);lamp.parent=roots.morning;lamp.position.set(p.x,p.y,p.z);lamp.rotation.y=p.a;for(const x of [-10.8,10.8]){box(scene,'morning light pole',lamp,mats.post,.08,4.1,.08,x,2.05,0);box(scene,'morning light',lamp,morningLight,.38,.08,.38,x,4.1,0);}}
  return {setTheme(key){for(const [name,root] of Object.entries(roots))root.setEnabled(name===key);}};
 }
 export function createScenery(scene,mats){

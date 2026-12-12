@@ -31,6 +31,7 @@ The project is designed as a polished local/static showcase. It is not currently
 | Runtime | Implemented | Babylon.js scene, procedural road, vehicles, scenery and effects |
 | Race loop | Implemented | Countdown, acceleration, steering, boost, rivals, traffic, hazards and finish flow |
 | Phase 2 depth | Implemented | Three sectors, racing-line rivals, traffic behavior, varied hazards, bike archetypes and Time Trial mode |
+| Phase 3 presentation | Implemented | Generated GLB pack, runtime LOD, WebP texture policy, chapter geometry and layered audio state machine |
 | Progression | Showcase-local | Score, coins, combo, checkpoints and mission feedback reset per race |
 | Nitro economy | Implemented | 15 coins earn one charge; Nitro does not regenerate passively |
 | Customization | Implemented | Garage preview, procedural bike paint and rider accent |
@@ -287,6 +288,28 @@ Time Trial starts with a 105-second clock. Clean checkpoints add two seconds,
 while collisions and missed lines consume time normally. The same road, traffic
 and hazard systems remain active, so the mode changes the player's decision
 pressure instead of creating a separate disconnected game.
+
+## Phase 3 visual and audio quality
+
+The repository now contains three deterministic GLB exports generated from the
+same procedural source geometry used by the fallback path:
+
+- `motoline-hero-bike.glb`
+- `motoline-rival-bike.glb`
+- `motoline-traffic-car.glb`
+
+`npm run models` regenerates them. Runtime loading is asynchronous and safe: the
+procedural model remains visible until the GLB is ready, and automatically stays
+as the fallback if a model cannot load. Imported meshes receive distance LOD;
+traffic also uses visibility culling. WebP textures are selected by the runtime
+quality policy with anisotropic filtering, while the same hook is ready for a
+future KTX2/Basis production texture pack.
+
+Environment chapter dressing now has separate Alpine, Night and Morning geometry
+roots. Audio uses explicit menu, countdown, racing, braking, boosting, crash,
+pause and finish states. It crossfades idle/low/mid/high engine loops and layers
+tire roll, wind rush, skid, impact, metal scrape, checkpoint, countdown and
+combat sounds over the existing music and WebAudio synthesis.
 
 ### Visual layers
 
